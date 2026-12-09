@@ -57,6 +57,7 @@ class LauncherActivity : ComponentActivity() {
                 else -> listOf(Color(0xFFFFE7F3), Color(0xFFF4A9CF), Color(0xFFA9DDF5))
             }
             var drawerOpen by remember { mutableStateOf(false) }
+            val gridColumns = remember { mutableIntStateOf(prefs.getInt("grid_columns", 4).coerceIn(3, 6)) }
             var search by remember { mutableStateOf("") }
             val shownApps = apps.filter { it.label.contains(search, ignoreCase = true) }
             MaterialTheme {
@@ -82,7 +83,7 @@ class LauncherActivity : ComponentActivity() {
                         if (drawerOpen) {
                             Text("All apps", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF55364D))
                             OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Search apps") }, singleLine = true)
-                            LazyVerticalGrid(columns = GridCells.Adaptive(76.dp), modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 10.dp)) {
+                            LazyVerticalGrid(columns = GridCells.Fixed(gridColumns.intValue), modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 10.dp)) {
                                 items(shownApps, key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                         Box(Modifier.size(54.dp).plushFur(colors[1], 18.dp).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(42.dp)) }
