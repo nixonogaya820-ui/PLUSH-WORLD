@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
@@ -15,6 +16,27 @@ class PlushKeyboardService : InputMethodService() {
     private var symbols = false
 
     override fun onCreateInputView(): View {
+        val prefs = getSharedPreferences("plush_world_settings", MODE_PRIVATE)
+        val palette = prefs.getInt("palette", 0)
+        val language = prefs.getString("keyboard_language", "English") ?: "English"
+        val soundEnabled = prefs.getBoolean("key_sound", false)
+        val vibrationEnabled = prefs.getBoolean("key_vibration", true)
+
+        val palettePink = when (palette) {
+            1 -> Color.rgb(158, 220, 247)
+            2 -> Color.rgb(188, 169, 234)
+            3 -> Color.rgb(239, 220, 200)
+            4 -> Color.rgb(242, 169, 207)
+            else -> Color.rgb(244, 169, 207)
+        }
+        val paletteBlue = when (palette) {
+            1 -> Color.rgb(205, 239, 252)
+            2 -> Color.rgb(220, 205, 246)
+            3 -> Color.rgb(200, 233, 247)
+            4 -> Color.rgb(158, 220, 244)
+            else -> Color.rgb(169, 221, 245)
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(6, 8, 6, 8)
@@ -25,7 +47,7 @@ class PlushKeyboardService : InputMethodService() {
             listOf(
                 listOf("1","2","3","4","5","6","7","8","9","0"),
                 listOf("@","#","$","%","&","-","+","(",")","/"),
-                listOf("*","\"","'",":",";","!","?"),
+                listOf("*","\\\"","'",":",";","!","?"),
                 listOf("ABC","⌫","space","↵")
             )
         } else {
@@ -45,8 +67,8 @@ class PlushKeyboardService : InputMethodService() {
             labels.forEach { label ->
                 val wide = label in setOf("space", "⇧", "⌫", "↵", "?123", "ABC", "🌐")
                 val shown = when (label) {
-                    "space" -> "English"
-                    "🌐" -> "◎"
+                    "space" -> language
+                    "🌐" -> "🌐"
                     else -> if (upperCase && label.length == 1) label.uppercase() else label
                 }
                 val key = Button(this).apply {
@@ -58,14 +80,18 @@ class PlushKeyboardService : InputMethodService() {
                     background = GradientDrawable(
                         GradientDrawable.Orientation.TL_BR,
                         if (rowIndex % 2 == 0)
-                            intArrayOf(Color.WHITE, Color.rgb(255, 218, 239), Color.rgb(244, 190, 222))
+                            intArrayOf(Color.WHITE, palettePink, palettePink)
                         else
-                            intArrayOf(Color.WHITE, Color.rgb(218, 241, 252), Color.rgb(177, 222, 245))
+                            intArrayOf(Color.WHITE, paletteBlue, paletteBlue)
                     ).apply {
                         cornerRadius = 18f
                         setStroke(2, Color.WHITE)
                     }
-                    setOnClickListener { handleKey(label) }
+                    setOnClickListener {
+                        if (soundEnabled) playSoundEffect(android.view.SoundEffectConstants.CLICK)
+                        if (vibrationEnabled) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        handleKey(label)
+                    }
                 }
                 val weight = when (label) {
                     "space" -> 4f
@@ -89,7 +115,7 @@ class PlushKeyboardService : InputMethodService() {
                 val action = currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)
                 if (action != null && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
                     connection.performEditorAction(action)
-                } else connection.commitText("\n", 1)
+                } else connection.commitText("\\n", 1)
             }
             "space" -> connection.commitText(" ", 1)
             "⇧" -> { upperCase = !upperCase; setInputView(onCreateInputView()) }
