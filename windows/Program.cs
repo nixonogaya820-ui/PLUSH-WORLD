@@ -128,7 +128,8 @@ sealed class PlushForm : Form
     void BuildKeyboard(FlowLayoutPanel p)
     {
         AddSection(p, "WINDOWS KEYBOARD");
-        AddCard(p, "Open PLUSH keyboard", "Floating fluffy keyboard for typing into normal text fields across Windows apps.", LaunchKeyboard);\n        AddCard(p, "Open Windows keyboard", "Launch the built-in Windows on-screen keyboard.", LaunchWindowsKeyboard);
+        AddCard(p, "Open PLUSH keyboard", "Floating fluffy keyboard for typing into normal text fields across Windows apps.", LaunchKeyboard);
+        AddCard(p, "Open Windows keyboard", "Launch the built-in Windows on-screen keyboard.", LaunchWindowsKeyboard);
         AddCard(p, "Touch keyboard settings", "Open Windows typing settings for the touch keyboard.", () => OpenUri("ms-settings:typing"));
         AddCard(p, "Language & layouts", "Add languages and keyboard layouts in Windows.", () => OpenUri("ms-settings:regionlanguage"));
         AddCard(p, "Accessibility keyboard", "Open Windows accessibility options for keyboard controls.", () => OpenUri("ms-settings:easeofaccess-keyboard"));
