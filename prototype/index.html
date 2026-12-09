@@ -151,6 +151,11 @@ document.getElementById("applyGalleryTheme").addEventListener("click",()=>{
  document.querySelectorAll(".app-tile,.app").forEach(el=>{el.classList.remove("app-style-circle","app-style-squircle","app-style-rounded","app-style-plush");el.classList.add("app-style-"+(settings.appStyle||"plush"))});
 });
 
+if(settings.galleryTheme && galleryThemes[settings.galleryTheme]) {
+ const t=galleryThemes[settings.galleryTheme],p=t.colors,st=document.documentElement.style;
+ st.setProperty("--pink",p[0]);st.setProperty("--blue",p[1]);st.setProperty("--cream",p[2]);st.setProperty("--wall",p[3]);st.setProperty("--wallpaper",t.wall);
+ document.body.classList.add("wallpaper-active");
+}
 let installPrompt;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;document.getElementById("install").hidden=false});
 document.getElementById("install").addEventListener("click",async()=>{if(!installPrompt){status.textContent="Use your browser menu → Install app / Add to Home screen.";return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null});
