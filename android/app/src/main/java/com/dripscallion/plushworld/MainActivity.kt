@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -30,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 
 private data class PlushPalette(val name:String, val pink:Color, val blue:Color, val base:Color)
 private val palettes = listOf(
@@ -61,7 +64,8 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
     val selected = palettes[selectedIndex]
 
     MaterialTheme {
-        Surface(Modifier.fillMaxSize(), color = selected.base) {
+        Box(Modifier.fillMaxSize()) {
+            PlushPatternBackdrop(selected)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("🧸 PLUSH WORLD", fontSize = 29.sp, fontWeight = FontWeight.Black, color = Color(0xFF54384F))
                 Text("Your Device. Your Style. Your Language.", color = Color(0xFF765B73))
@@ -134,7 +138,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
 
 @Composable
 private fun PlushPreview(p: PlushPalette, furLevel: Float) {
-    Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(p.pink,p.base,p.blue)), RoundedCornerShape(30.dp)).padding(14.dp)) {
+    Column(Modifier.fillMaxWidth().plushSurface(p.pink, 30.dp, furLevel).padding(14.dp)) {
         Text("9:41     ♡     ▰", fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
         FurBubble("Hey! Welcome to your fluffy world 🐰", p.blue, Alignment.Start)
@@ -154,7 +158,7 @@ private fun PlushPreview(p: PlushPalette, furLevel: Float) {
 @Composable
 private fun FurBubble(text:String, color:Color, align:Alignment.Horizontal) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if(align==Alignment.End) Arrangement.End else Arrangement.Start) {
-        Box(Modifier.padding(vertical=4.dp).background(Brush.linearGradient(listOf(Color.White,color)), RoundedCornerShape(22.dp)).border(1.dp,Color.White.copy(alpha=.8f),RoundedCornerShape(22.dp)).padding(horizontal=14.dp, vertical=11.dp)) {
+        Box(Modifier.padding(vertical=4.dp).plushSurface(color, 22.dp, 0.9f).padding(horizontal=14.dp, vertical=11.dp)) {
             Text(text, color=Color(0xFF493B4B), fontSize=13.sp)
         }
     }
@@ -162,7 +166,7 @@ private fun FurBubble(text:String, color:Color, align:Alignment.Horizontal) {
 
 @Composable
 private fun FurKey(label:String, modifier:Modifier, p:PlushPalette, furLevel:Float) {
-    Box(modifier.height(38.dp).background(Brush.linearGradient(listOf(Color.White,p.base)), RoundedCornerShape(11.dp)).border((1f + furLevel).dp,Color.White.copy(alpha=.9f),RoundedCornerShape(11.dp)), contentAlignment=Alignment.Center) {
+    Box(modifier.height(42.dp).plushSurface(p.base, 13.dp, furLevel), contentAlignment=Alignment.Center) {
         Text(label, fontWeight=FontWeight.Bold, color=Color(0xFF493B4B))
     }
 }
@@ -205,4 +209,43 @@ private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boole
     } catch (error: Exception) {
         android.widget.Toast.makeText(this, "Could not apply wallpaper: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
     }
+}
+
+
+@Composable
+private fun PlushPatternBackdrop(p: PlushPalette) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.pink.copy(alpha=.72f),p.base,p.blue.copy(alpha=.68f))))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w=size.width; val h=size.height
+            for(i in 0..17) {
+                val x=((i*137)%997)/997f*w; val y=((i*211+45)%991)/991f*h
+                if(i%2==0) {
+                    for(j in 0..5) { val a=j*Math.PI/3; drawCircle(Color(0xFFFFF4F8).copy(alpha=.8f),8f,Offset(x+kotlin.math.cos(a).toFloat()*11f,y+kotlin.math.sin(a).toFloat()*11f)) }
+                    drawCircle(Color(0xFFFFD56D),5f,Offset(x,y))
+                } else {
+                    val path=androidx.compose.ui.graphics.Path()
+                    for(j in 0..9){val a=-Math.PI/2+j*Math.PI/5;val r=if(j%2==0)15f else 6f;val px=x+kotlin.math.cos(a).toFloat()*r;val py=y+kotlin.math.sin(a).toFloat()*r;if(j==0)path.moveTo(px,py) else path.lineTo(px,py)}
+                    path.close();drawPath(path,Color(0xFFFFD66E).copy(alpha=.9f))
+                }
+            }
+            for(i in 0..2) {
+                val x=w*(.18f+i*.31f);val y=h*(.22f+i*.3f)
+                drawOval(Color.White.copy(alpha=.58f),Offset(x-17f,y-48f),androidx.compose.ui.geometry.Size(13f,42f))
+                drawOval(Color.White.copy(alpha=.58f),Offset(x+4f,y-48f),androidx.compose.ui.geometry.Size(13f,42f))
+                drawCircle(Color.White.copy(alpha=.62f),24f,Offset(x,y))
+                drawCircle(Color(0xFF6E9CC4),2.5f,Offset(x-7f,y-2f));drawCircle(Color(0xFF6E9CC4),2.5f,Offset(x+7f,y-2f))
+                drawCircle(Color(0xFFEE9BBE),3f,Offset(x,y+5f))
+            }
+        }
+    }
+}
+private fun Modifier.plushSurface(base: Color, radius: androidx.compose.ui.unit.Dp, strength: Float): Modifier = this.drawBehind {
+    val r=radius.toPx()
+    drawRoundRect(Brush.linearGradient(listOf(Color.White.copy(alpha=.98f),base,base.copy(alpha=.78f))),cornerRadius=androidx.compose.ui.geometry.CornerRadius(r,r))
+    val w=size.width;val h=size.height
+    for(i in 0 until (w*h/85f).toInt().coerceIn(50,520)) {
+        val x=((i*73)%997)/997f*w;val y=((i*193+41)%991)/991f*h;val len=(2.2f+(i%6)*.65f)*strength
+        drawLine(if(i%3==0)Color.White.copy(alpha=.34f) else Color(0xFF936A86).copy(alpha=.12f),Offset(x,y),Offset(x+len*.3f,y-len),strokeWidth=.75f)
+    }
+    drawRoundRect(Color.White.copy(alpha=.55f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(r,r),style=Stroke(1.5.dp.toPx()))
 }
