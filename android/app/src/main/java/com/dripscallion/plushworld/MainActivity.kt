@@ -50,6 +50,7 @@ private fun PlushApp(onKeyboard: () -> Unit) {
     var vibration by remember { mutableStateOf(prefs.getBoolean("key_vibration", true)) }
     var furLevel by remember { mutableFloatStateOf(prefs.getFloat("fur_level", 0.75f)) }
     var settingsOpen by remember { mutableStateOf(false) }
+    var languageMenu by remember { mutableStateOf(false) }
     val selected = palettes[selectedIndex]
 
     MaterialTheme {
@@ -88,14 +89,19 @@ private fun PlushApp(onKeyboard: () -> Unit) {
             text = {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                     Text("Keyboard language", fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("English", "Kiswahili").forEach { option ->
-                            FilterChip(selected = language == option, onClick = {
-                                language = option
-                                prefs.edit().putString("keyboard_language", option).apply()
-                            }, label = { Text(option) })
+                    Box {
+                        OutlinedButton(onClick = { languageMenu = true }) { Text("Language: $language  ▾") }
+                        DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
+                            listOf("English", "Kiswahili", "French", "German", "Spanish", "Portuguese", "Italian", "Turkish", "Dutch").forEach { option ->
+                                DropdownMenuItem(text = { Text(option) }, onClick = {
+                                    language = option
+                                    prefs.edit().putString("keyboard_language", option).apply()
+                                    languageMenu = false
+                                })
+                            }
                         }
                     }
+                    Text("Latin-script keyboard layouts are available here. For Arabic, Chinese, Japanese and Korean, use the Android keyboard switcher to select a dedicated input method.", fontSize = 12.sp, color = Color(0xFF765B73))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Key sounds", Modifier.weight(1f))
                         Switch(checked = sound, onCheckedChange = { sound = it; prefs.edit().putBoolean("key_sound", it).apply() })
