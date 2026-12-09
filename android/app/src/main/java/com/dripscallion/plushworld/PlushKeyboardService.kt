@@ -14,7 +14,7 @@ class PlushKeyboardService : InputMethodService() {
             setPadding(5, 8, 5, 8)
             setBackgroundColor(Color.rgb(248, 222, 238))
         }
-        listOf("1234567890", "QWERTYUIOP", "ASDFGHJKL", "⇧ZXCVBNM⌫", "🌐 , English   space   ↵").forEachIndexed { index, row ->
+        listOf("1234567890", "QWERTYUIOP", "ASDFGHJKL", "⇧ZXCVBNM⌫", " , English   space   ↵").forEachIndexed { index, row ->
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             row.forEach { character ->
                 val key = Button(this).apply {
@@ -32,7 +32,7 @@ class PlushKeyboardService : InputMethodService() {
                             '⌫' -> connection.deleteSurroundingText(1, 0)
                             '↵' -> connection.commitText("\n", 1)
                             ' ' -> connection.commitText(" ", 1)
-                            '⇧', '🌐' -> Unit
+                            '⇧' -> Unit
                             else -> connection.commitText(character.toString().lowercase(), 1)
                         }
                     }
