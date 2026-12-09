@@ -12,6 +12,9 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -59,7 +62,18 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
     var sound by remember { mutableStateOf(prefs.getBoolean("key_sound", false)) }
     var vibration by remember { mutableStateOf(prefs.getBoolean("key_vibration", true)) }
     var furLevel by remember { mutableFloatStateOf(prefs.getFloat("fur_level", 0.75f)) }
-    var settingsOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(true) }
+    val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) try {
+            val bitmap = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+            if (bitmap != null) {
+                WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
+                android.widget.Toast.makeText(context, "Gallery wallpaper applied to Home Screen", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        } catch (error: Exception) {
+            android.widget.Toast.makeText(context, "Could not apply wallpaper: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     var languageMenu by remember { mutableStateOf(false) }
     val selected = palettes[selectedIndex]
 
@@ -100,10 +114,19 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
     if (settingsOpen) {
         AlertDialog(
             onDismissRequest = { settingsOpen = false },
-            title = { Text("PLUSH WORLD Settings") },
+            title = { Text("⚙ PLUSH WORLD Launcher Settings") },
             text = {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    Text("Keyboard language", fontWeight = FontWeight.Bold)
+                    Text("WALLPAPER", fontWeight = FontWeight.Bold)
+                    Button(onClick = { galleryPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text("Choose wallpaper from Gallery") }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { onWallpaper(selectedIndex, false) }, modifier = Modifier.weight(1f)) { Text("Home screen") }
+                        OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }, modifier = Modifier.weight(1f)) { Text("Lock screen") }
+                    }
+                    Divider()
+                    Text("THEME & LAUNCHER", fontWeight = FontWeight.Bold)
+                    Text("Choose a plush palette below. It updates the PLUSH WORLD launcher background and supported launcher surfaces.")
+                    Text("KEYBOARD", fontWeight = FontWeight.Bold)
                     Box {
                         OutlinedButton(onClick = { languageMenu = true }) { Text("Language: $language  ▾") }
                         DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
@@ -128,6 +151,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
                     Text("Plush texture strength: ${(furLevel * 100).toInt()}%")
                     Slider(value = furLevel, onValueChange = { furLevel = it; prefs.edit().putFloat("fur_level", it).apply() }, valueRange = 0.2f..1f)
                     Text("To activate the keyboard, enable PLUSH WORLD Keyboard in Android Settings and select it as your active keyboard.")
+                    Text("Launcher icons and layout are controlled inside PLUSH WORLD. Other apps can only be recoloured where Android or the app supports them.")
                 }
             },
             confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("Done") } },
