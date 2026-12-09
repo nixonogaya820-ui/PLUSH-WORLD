@@ -1,0 +1,12 @@
+{
+  "name": "PLUSH WORLD",
+  "tagline": "Your Device. Your Style. Your Language.",
+  "texture": { "style": "soft-3d-plush", "fiberDetail": "visible", "depth": "raised", "finish": "soft-matte" },
+  "palettes": {
+    "pink-bunny": { "primary": "#F4A9CF", "secondary": "#A9DDF5", "surface": "#FFE7F3" },
+    "baby-blue": { "primary": "#F6B9D9", "secondary": "#9EDCF7", "surface": "#E4F6FF" },
+    "purple-cloud": { "primary": "#E9B9E0", "secondary": "#BCA9EA", "surface": "#F1E9FF" },
+    "white-teddy": { "primary": "#EFDCC8", "secondary": "#C8E9F7", "surface": "#FFF4E5" },
+    "rainbow-cotton": { "primary": "#F2A9CF", "secondary": "#9EDCF4", "surface": "#FFE9D5" }
+  }
+}
