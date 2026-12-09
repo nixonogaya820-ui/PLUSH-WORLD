@@ -365,23 +365,6 @@ private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boole
         WallpaperManager.getInstance(this).setBitmap(photo, null, true, if (lock) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM)
         return
     }
-        "waterfall" -> Triple(0xFF0D6F72.toInt(), 0xFF9EDBE3.toInt(), 0xFF0D343A.toInt())
-        "rainforest" -> Triple(0xFF0F593B.toInt(), 0xFF9ACD8D.toInt(), 0xFF153C2D.toInt())
-        "safari" -> Triple(0xFFFFA84D.toInt(), 0xFFDA6B42.toInt(), 0xFF4E4A35.toInt())
-        "mountain" -> Triple(0xFF7BB8DB.toInt(), 0xFFDAF1FA.toInt(), 0xFF31516F.toInt())
-        "beach" -> Triple(0xFF31C4D4.toInt(), 0xFFFFE5B2.toInt(), 0xFF1389A4.toInt())
-        "coast" -> Triple(0xFF286B92.toInt(), 0xFFB8DDEB.toInt(), 0xFF1C3E60.toInt())
-        "garden" -> Triple(0xFFEC9CC8.toInt(), 0xFFB8DFA4.toInt(), 0xFF597D58.toInt())
-        "bamboo" -> Triple(0xFF174D36.toInt(), 0xFF9FCB84.toInt(), 0xFF153A2B.toInt())
-        "lavender" -> Triple(0xFF9273B8.toInt(), 0xFFE9C6EF.toInt(), 0xFF53416F.toInt())
-        "valley" -> Triple(0xFF75B77B.toInt(), 0xFFC2E3B4.toInt(), 0xFF326A50.toInt())
-        "city" -> Triple(0xFF101A46.toInt(), 0xFFB55ED8.toInt(), 0xFF10152D.toInt())
-        "rainy" -> Triple(0xFF506C80.toInt(), 0xFFB6C7CF.toInt(), 0xFF293E50.toInt())
-        "autumn" -> Triple(0xFFBA6D36.toInt(), 0xFFE8B36A.toInt(), 0xFF5A392B.toInt())
-        "desert" -> Triple(0xFFF0B45C.toInt(), 0xFFD67A3F.toInt(), 0xFF78452F.toInt())
-        "stars" -> Triple(0xFF1A2457.toInt(), 0xFF57447E.toInt(), 0xFF10142F.toInt())
-        "aurora" -> Triple(0xFF163B68.toInt(), 0xFF56C8B2.toInt(), 0xFF101E3B.toInt())
-        "island" -> Triple(0xFF21A6B4.toInt(), 0xFFB1E7D8.toInt(), 0xFF126B70.toInt())
     val wallpaperColors = when (wallpaperStyle) {
         "bunny" -> Triple(0xFFF9C9E2.toInt(), 0xFFF5A9D0.toInt(), 0xFF9ED8F5.toInt())
         "sky" -> Triple(0xFF82C9F2.toInt(), 0xFFE5F8FF.toInt(), 0xFFF9D9EB.toInt())
