@@ -62,101 +62,113 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
     var sound by remember { mutableStateOf(prefs.getBoolean("key_sound", false)) }
     var vibration by remember { mutableStateOf(prefs.getBoolean("key_vibration", true)) }
     var furLevel by remember { mutableFloatStateOf(prefs.getFloat("fur_level", 0.75f)) }
-    var settingsOpen by remember { mutableStateOf(true) }
+    var activeTab by remember { mutableIntStateOf(0) }
+    var galleryLock by remember { mutableStateOf(false) }
+    var languageMenu by remember { mutableStateOf(false) }
     val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) try {
             val bitmap = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
             if (bitmap != null) {
-                WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, WallpaperManager.FLAG_SYSTEM)
-                android.widget.Toast.makeText(context, "Gallery wallpaper applied to Home Screen", android.widget.Toast.LENGTH_SHORT).show()
+                val flag = if (galleryLock) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM
+                WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, flag)
+                android.widget.Toast.makeText(context, if (galleryLock) "Gallery wallpaper applied to Lock Screen" else "Gallery wallpaper applied to Home Screen", android.widget.Toast.LENGTH_SHORT).show()
             }
         } catch (error: Exception) {
             android.widget.Toast.makeText(context, "Could not apply wallpaper: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
         }
     }
-    var languageMenu by remember { mutableStateOf(false) }
     val selected = palettes[selectedIndex]
-
+    val tabs = listOf("Home", "Appearance", "Wallpaper", "Layout", "Keyboard", "Settings")
     MaterialTheme {
         Box(Modifier.fillMaxSize()) {
             PlushPatternBackdrop(selected)
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("🧸 PLUSH WORLD", fontSize = 29.sp, fontWeight = FontWeight.Black, color = Color(0xFF54384F))
-                Text("Your Device. Your Style. Your Language.", color = Color(0xFF765B73))
-                Spacer(Modifier.height(18.dp))
-                Text("Choose your plush style", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.height(154.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp), userScrollEnabled = false) {
-                    items(palettes) { palette ->
-                        Button(onClick = {
-                            selectedIndex = palettes.indexOf(palette)
-                            prefs.edit().putInt("palette", selectedIndex).apply()
-                        }, colors = ButtonDefaults.buttonColors(containerColor = palette.pink), shape = RoundedCornerShape(18.dp)) {
-                            Text((if (selected == palette) "✓ " else "") + palette.name, color = Color(0xFF50384B))
+            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text("🧸 PLUSH WORLD", fontSize = 27.sp, fontWeight = FontWeight.Black, color = Color(0xFF54384F))
+                Text("Launcher control centre", color = Color(0xFF765B73))
+                Spacer(Modifier.height(10.dp))
+                ScrollableTabRow(selectedTabIndex = activeTab, edgePadding = 0.dp) {
+                    tabs.forEachIndexed { index, title -> Tab(selected = activeTab == index, onClick = { activeTab = index }, text = { Text(title) }) }
+                }
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    when (activeTab) {
+                        0 -> {
+                            PlushPreview(selected, furLevel)
+                            Spacer(Modifier.height(12.dp))
+                            Text("Your plush launcher is ready to personalise.", fontWeight = FontWeight.Bold)
+                            Button(onClick = { activeTab = 2 }, modifier = Modifier.fillMaxWidth()) { Text("Change wallpaper") }
+                            OutlinedButton(onClick = { activeTab = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Customise appearance") }
+                        }
+                        1 -> {
+                            Text("THEME PALETTE", fontWeight = FontWeight.Bold)
+                            palettes.forEachIndexed { index, palette ->
+                                Button(onClick = { selectedIndex = index; prefs.edit().putInt("palette", index).apply() },
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = palette.pink)) {
+                                    Text((if (selectedIndex == index) "✓ " else "") + palette.name, color = Color(0xFF50384B))
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text("Plush texture strength: ${(furLevel * 100).toInt()}%")
+                            Slider(value = furLevel, onValueChange = { furLevel = it; prefs.edit().putFloat("fur_level", it).apply() }, valueRange = 0.2f..1f)
+                            Text("The palette and texture are used by PLUSH WORLD launcher surfaces and its keyboard. Other apps change only where Android or the app supports them.", fontSize = 12.sp)
+                        }
+                        2 -> {
+                            Text("WALLPAPER", fontWeight = FontWeight.Bold)
+                            Text("Choose an image from your device, or generate a matching plush wallpaper.")
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { galleryLock = false; galleryPicker.launch("image/*") }, modifier = Modifier.weight(1f)) { Text("Gallery → Home") }
+                                Button(onClick = { galleryLock = true; galleryPicker.launch("image/*") }, modifier = Modifier.weight(1f)) { Text("Gallery → Lock") }
+                            }
+                            Button(onClick = { onWallpaper(selectedIndex, false) }, modifier = Modifier.fillMaxWidth()) { Text("Apply PLUSH wallpaper to Home") }
+                            OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }, modifier = Modifier.fillMaxWidth()) { Text("Apply PLUSH wallpaper to Lock Screen") }
+                        }
+                        3 -> {
+                            Text("HOME SCREEN LAYOUT", fontWeight = FontWeight.Bold)
+                            Text("Choose the app grid density on the launcher.")
+                            var gridSize by remember { mutableIntStateOf(prefs.getInt("grid_columns", 4)) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(3,4,5,6).forEach { count ->
+                                    FilterChip(selected = gridSize == count, onClick = { gridSize = count; prefs.edit().putInt("grid_columns", count).apply() }, label = { Text("${count} columns") })
+                                }
+                            }
+                            Text("The saved grid preference is ready for the launcher grid to consume in its next layout update.", fontSize = 12.sp)
+                            Text("App folders, draggable icon placement and widgets are not yet fully implemented in this build.", fontSize = 12.sp)
+                        }
+                        4 -> {
+                            Text("PLUSH KEYBOARD", fontWeight = FontWeight.Bold)
+                            Box {
+                                OutlinedButton(onClick = { languageMenu = true }) { Text("Language: $language  ▾") }
+                                DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
+                                    listOf("English", "Kiswahili", "French", "German", "Spanish", "Portuguese", "Italian", "Turkish", "Dutch").forEach { option ->
+                                        DropdownMenuItem(text = { Text(option) }, onClick = { language = option; prefs.edit().putString("keyboard_language", option).apply(); languageMenu = false })
+                                    }
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Key sounds", Modifier.weight(1f))
+                                Switch(checked = sound, onCheckedChange = { sound = it; prefs.edit().putBoolean("key_sound", it).apply() })
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Key vibration", Modifier.weight(1f))
+                                Switch(checked = vibration, onCheckedChange = { vibration = it; prefs.edit().putBoolean("key_vibration", it).apply() })
+                            }
+                            Button(onClick = onKeyboard, modifier = Modifier.fillMaxWidth()) { Text("Open Android keyboard settings") }
+                            Text("More writing systems can be selected through Android's input-method switcher.", fontSize = 12.sp)
+                        }
+                        else -> {
+                            Text("SETTINGS", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                            Text("PLUSH WORLD version 0.1.0")
+                            Text("Set PLUSH WORLD as your default Home app to use it as your phone launcher.")
+                            Button(onClick = { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) { Text("Set as Default Launcher") }
+                            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) { Text("Android Display Settings") }
+                            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) { Text("Input Method Settings") }
+                            Text("System-wide recolouring of third-party apps depends on Android version, manufacturer theme support and each app. PLUSH WORLD cannot force unsupported apps to change.", fontSize = 12.sp)
                         }
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                PlushPreview(selected, furLevel)
-                Spacer(Modifier.height(14.dp))
-                Button(onClick = onKeyboard, colors = ButtonDefaults.buttonColors(containerColor = selected.blue)) {
-                    Text("Set up PLUSH WORLD Keyboard", color = Color(0xFF3F4250), fontWeight = FontWeight.Bold)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onWallpaper(selectedIndex, false) }) { Text("Apply home wallpaper") }
-                    OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }) { Text("Lock screen") }
-                }
-                OutlinedButton(onClick = { settingsOpen = true }) { Text("⚙ Settings") }
-                Text("Your theme choices are saved on this device. Android only allows system-wide changes in supported areas.", fontSize = 12.sp, color = Color(0xFF765B73), modifier = Modifier.padding(top=8.dp))
             }
         }
-    }
-
-    if (settingsOpen) {
-        AlertDialog(
-            onDismissRequest = { settingsOpen = false },
-            title = { Text("⚙ PLUSH WORLD Launcher Settings") },
-            text = {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    Text("WALLPAPER", fontWeight = FontWeight.Bold)
-                    Button(onClick = { galleryPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text("Choose wallpaper from Gallery") }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { onWallpaper(selectedIndex, false) }, modifier = Modifier.weight(1f)) { Text("Home screen") }
-                        OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }, modifier = Modifier.weight(1f)) { Text("Lock screen") }
-                    }
-                    Divider()
-                    Text("THEME & LAUNCHER", fontWeight = FontWeight.Bold)
-                    Text("Choose a plush palette below. It updates the PLUSH WORLD launcher background and supported launcher surfaces.")
-                    Text("KEYBOARD", fontWeight = FontWeight.Bold)
-                    Box {
-                        OutlinedButton(onClick = { languageMenu = true }) { Text("Language: $language  ▾") }
-                        DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
-                            listOf("English", "Kiswahili", "French", "German", "Spanish", "Portuguese", "Italian", "Turkish", "Dutch").forEach { option ->
-                                DropdownMenuItem(text = { Text(option) }, onClick = {
-                                    language = option
-                                    prefs.edit().putString("keyboard_language", option).apply()
-                                    languageMenu = false
-                                })
-                            }
-                        }
-                    }
-                    Text("Latin-script keyboard layouts are available here. For Arabic, Chinese, Japanese and Korean, use the Android keyboard switcher to select a dedicated input method.", fontSize = 12.sp, color = Color(0xFF765B73))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Key sounds", Modifier.weight(1f))
-                        Switch(checked = sound, onCheckedChange = { sound = it; prefs.edit().putBoolean("key_sound", it).apply() })
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Key vibration", Modifier.weight(1f))
-                        Switch(checked = vibration, onCheckedChange = { vibration = it; prefs.edit().putBoolean("key_vibration", it).apply() })
-                    }
-                    Text("Plush texture strength: ${(furLevel * 100).toInt()}%")
-                    Slider(value = furLevel, onValueChange = { furLevel = it; prefs.edit().putFloat("fur_level", it).apply() }, valueRange = 0.2f..1f)
-                    Text("To activate the keyboard, enable PLUSH WORLD Keyboard in Android Settings and select it as your active keyboard.")
-                    Text("Launcher icons and layout are controlled inside PLUSH WORLD. Other apps can only be recoloured where Android or the app supports them.")
-                }
-            },
-            confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("Done") } },
-            dismissButton = { TextButton(onClick = onKeyboard) { Text("Keyboard settings") } }
-        )
     }
 }
 
