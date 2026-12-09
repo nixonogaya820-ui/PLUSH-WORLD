@@ -68,7 +68,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean, String)
     var furLevel by remember { mutableFloatStateOf(prefs.getFloat("fur_level", 0.75f)) }
     var activeTab by remember { mutableIntStateOf(0) }
     var galleryLock by remember { mutableStateOf(false) }
-    var wallpaperStyle by remember { mutableStateOf(prefs.getString("wallpaper_style", "soft") ?: "soft") }
+    var wallpaperStyle by remember { mutableStateOf(prefs.getString("wallpaper_style", "bunny") ?: "bunny") }
     var appIconStyle by remember { mutableStateOf(prefs.getString("app_icon_style", "plush") ?: "plush") }
     var languageMenu by remember { mutableStateOf(false) }
     val homeRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
@@ -200,7 +200,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean, String)
                             }
                             Spacer(Modifier.height(10.dp))
                             Text("🖼️ WALLPAPERS", fontWeight = FontWeight.Bold)
-                            val wallpaperOptions = listOf("soft" to "Soft Clouds", "sky" to "Baby Sky", "night" to "Starry Night", "flower" to "Flower Plush", "mint" to "Mint Cotton")
+                            val wallpaperOptions = listOf("bunny" to "⭐ Pink Bunny Fur (First)", "soft" to "Soft Clouds", "sky" to "Baby Sky", "night" to "Starry Night", "flower" to "Flower Plush", "mint" to "Mint Cotton")
                             wallpaperOptions.forEach { (key, label) ->
                                 FilterChip(selected = wallpaperStyle == key, onClick = { wallpaperStyle = key; prefs.edit().putString("wallpaper_style", key).apply() }, label = { Text(label) }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
                             }
@@ -309,6 +309,7 @@ private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boole
     )
     val palette = palettes[paletteIndex.coerceIn(palettes.indices)]
     val wallpaperColors = when (wallpaperStyle) {
+        "bunny" -> Triple(0xFFF9C9E2.toInt(), 0xFFF5A9D0.toInt(), 0xFF9ED8F5.toInt())
         "sky" -> Triple(0xFF82C9F2.toInt(), 0xFFE5F8FF.toInt(), 0xFFF9D9EB.toInt())
         "night" -> Triple(0xFF342B58.toInt(), 0xFF8873B8.toInt(), 0xFF211B3D.toInt())
         "flower" -> Triple(0xFFF7B7D7.toInt(), 0xFFD8C5F4.toInt(), 0xFFFFE6F2.toInt())
@@ -321,6 +322,35 @@ private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boole
     paint.shader = LinearGradient(0f, 0f, 1080f, 1920f, wallpaperColors.first, wallpaperColors.second, Shader.TileMode.CLAMP)
     canvas.drawRect(0f, 0f, 1080f, 1920f, paint)
     paint.shader = null
+    if (wallpaperStyle == "bunny") {
+        paint.color = android.graphics.Color.argb(95, 255, 255, 255)
+        canvas.drawOval(365f, 300f, 520f, 900f, paint)
+        canvas.drawOval(560f, 270f, 715f, 870f, paint)
+        paint.color = android.graphics.Color.rgb(236, 202, 220)
+        canvas.drawOval(350f, 580f, 730f, 1040f, paint)
+        paint.color = android.graphics.Color.rgb(255, 249, 253)
+        canvas.drawOval(390f, 600f, 690f, 980f, paint)
+        paint.color = android.graphics.Color.rgb(91, 102, 130)
+        canvas.drawCircle(480f, 780f, 13f, paint)
+        canvas.drawCircle(600f, 780f, 13f, paint)
+        paint.color = android.graphics.Color.rgb(238, 158, 190)
+        canvas.drawCircle(540f, 820f, 13f, paint)
+        paint.color = android.graphics.Color.argb(110, 255, 145, 190)
+        canvas.drawCircle(435f, 835f, 24f, paint)
+        canvas.drawCircle(645f, 835f, 24f, paint)
+        paint.color = android.graphics.Color.argb(190, 255, 255, 255)
+        for (i in 0 until 7) {
+            val x = 120f + i * 135f
+            val y = 1180f + (i % 2) * 220f
+            for (j in 0 until 5) {
+                val angle = j * (Math.PI * 2.0 / 5.0)
+                canvas.drawCircle(x + kotlin.math.cos(angle).toFloat() * 27f, y + kotlin.math.sin(angle).toFloat() * 27f, 23f, paint)
+            }
+            paint.color = android.graphics.Color.rgb(255, 218, 125)
+            canvas.drawCircle(x, y, 16f, paint)
+            paint.color = android.graphics.Color.argb(190, 255, 255, 255)
+        }
+    }
     val random = kotlin.random.Random(42)
     for (i in 0 until 18000) {
         val x = random.nextFloat() * 1080f
