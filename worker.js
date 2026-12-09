@@ -6,7 +6,7 @@ export default {
       return Response.json({
         ok: true,
         app: "PLUSH WORLD",
-        version: "pink-bunny-fur-109-themes-v2",
+        version: "110-themes-unique-photos-couples-v3",
         source: "GitHub main branch"
       }, {
         headers: { "cache-control": "no-store" }
@@ -41,7 +41,7 @@ export default {
     }
 
     if (url.pathname === "/sw.js") {
-      const sw = `const CACHE = "plush-world-theme-gallery-v1";
+      const sw = `const CACHE = "plush-world-theme-gallery-v2-couples-unique-photos";
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(["/", "/manifest.webmanifest", "/icon.svg"]))));
 self.addEventListener("activate", event => event.waitUntil((async () => { for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key); await self.clients.claim(); })()));
 self.addEventListener("fetch", event => { if (event.request.method !== "GET") return; event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(event.request, copy)); return response; }).catch(() => caches.match("/")))); });`;
