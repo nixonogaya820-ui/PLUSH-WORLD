@@ -1,6 +1,13 @@
 package com.dripscallion.plushworld
 
+import android.app.WallpaperManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Shader
+import android.graphics.LinearGradient
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -36,12 +43,12 @@ private val palettes = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { PlushApp(onKeyboard = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }) }
+        setContent { PlushApp(onKeyboard = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, onWallpaper = { paletteIndex, lock -> applyPlushWallpaper(paletteIndex, lock) }) }
     }
 }
 
 @Composable
-private fun PlushApp(onKeyboard: () -> Unit) {
+private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("plush_world_settings", android.content.Context.MODE_PRIVATE) }
     var selectedIndex by remember { mutableIntStateOf(prefs.getInt("palette", 0).coerceIn(palettes.indices)) }
@@ -76,7 +83,7 @@ private fun PlushApp(onKeyboard: () -> Unit) {
                 Button(onClick = onKeyboard, colors = ButtonDefaults.buttonColors(containerColor = selected.blue)) {
                     Text("Set up PLUSH WORLD Keyboard", color = Color(0xFF3F4250), fontWeight = FontWeight.Bold)
                 }
-                OutlinedButton(onClick = { settingsOpen = true }) { Text("⚙ Settings") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                    Button(onClick = { onWallpaper(selectedIndex, false) }) { Text("Apply home wallpaper") }\n                    OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }) { Text("Lock screen") }\n                }\n                OutlinedButton(onClick = { settingsOpen = true }) { Text("⚙ Settings") }
                 Text("Your theme choices are saved on this device. Android only allows system-wide changes in supported areas.", fontSize = 12.sp, color = Color(0xFF765B73), modifier = Modifier.padding(top=8.dp))
             }
         }
@@ -153,5 +160,44 @@ private fun FurBubble(text:String, color:Color, align:Alignment.Horizontal) {
 private fun FurKey(label:String, modifier:Modifier, p:PlushPalette, furLevel:Float) {
     Box(modifier.height(38.dp).background(Brush.linearGradient(listOf(Color.White,p.base)), RoundedCornerShape(11.dp)).border((1f + furLevel).dp,Color.White.copy(alpha=.9f),RoundedCornerShape(11.dp)), contentAlignment=Alignment.Center) {
         Text(label, fontWeight=FontWeight.Bold, color=Color(0xFF493B4B))
+    }
+}
+\n
+private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boolean) {
+    val palettes = listOf(
+        Triple(0xFFF4A9CF.toInt(), 0xFFA9DDF5.toInt(), 0xFFFFE7F3.toInt()),
+        Triple(0xFFF6B9D9.toInt(), 0xFF9EDCF7.toInt(), 0xFFE4F6FF.toInt()),
+        Triple(0xFFE9B9E0.toInt(), 0xFFBCA9EA.toInt(), 0xFFF1E9FF.toInt()),
+        Triple(0xFFEFDCC8.toInt(), 0xFFC8E9F7.toInt(), 0xFFFFF4E5.toInt()),
+        Triple(0xFFF2A9CF.toInt(), 0xFF9EDCF4.toInt(), 0xFFFFE9D5.toInt())
+    )
+    val palette = palettes[paletteIndex.coerceIn(palettes.indices)]
+    val bitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.shader = LinearGradient(0f, 0f, 1080f, 1920f, palette.first, palette.second, Shader.TileMode.CLAMP)
+    canvas.drawRect(0f, 0f, 1080f, 1920f, paint)
+    paint.shader = null
+    val random = kotlin.random.Random(42)
+    for (i in 0 until 18000) {
+        val x = random.nextFloat() * 1080f
+        val y = random.nextFloat() * 1920f
+        val length = 5f + random.nextFloat() * 18f
+        val alpha = 18 + random.nextInt(45)
+        paint.color = if (i % 2 == 0) android.graphics.Color.argb(alpha, 255, 255, 255) else android.graphics.Color.argb(alpha, 90, 55, 95)
+        paint.strokeWidth = 0.7f + random.nextFloat() * 1.3f
+        canvas.drawLine(x, y, x + length * 0.25f, y - length, paint)
+    }
+    paint.color = android.graphics.Color.argb(70, 255, 255, 255)
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = 8f
+    canvas.drawCircle(540f, 760f, 310f, paint)
+    paint.style = Paint.Style.FILL
+    try {
+        val which = if (lock) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM
+        WallpaperManager.getInstance(this).setBitmap(bitmap, Rect(0, 0, bitmap.width, bitmap.height), true, which)
+        android.widget.Toast.makeText(this, if (lock) "PLUSH lock screen applied" else "PLUSH home wallpaper applied", android.widget.Toast.LENGTH_SHORT).show()
+    } catch (error: Exception) {
+        android.widget.Toast.makeText(this, "Could not apply wallpaper: ${error.message}", android.widget.Toast.LENGTH_LONG).show()
     }
 }
