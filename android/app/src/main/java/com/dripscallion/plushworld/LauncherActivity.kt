@@ -50,13 +50,13 @@ class LauncherActivity : ComponentActivity() {
 
         setContent {
             val prefs = remember { getSharedPreferences("plush_world_settings", MODE_PRIVATE) }
-            val palette = prefs.getInt("palette", 2).coerceIn(0, 4)
+            val palette = prefs.getInt("palette", 0).coerceIn(0, 4)
             val colors = when (palette) {
                 1 -> listOf(Color(0xFF09051B), Color(0xFF8D32E8), Color(0xFFFF55C8))
                 2 -> listOf(Color(0xFF09051B), Color(0xFF8A24E8), Color(0xFFDA43FF))
                 3 -> listOf(Color(0xFF09051B), Color(0xFFB9A4D7), Color(0xFFF3DCEB))
                 4 -> listOf(Color(0xFF09051B), Color(0xFF9A35EE), Color(0xFFFF64D2))
-                else -> listOf(Color(0xFF09051B), Color(0xFF8A24E8), Color(0xFFDA43FF))
+                else -> listOf(Color(0xFFFFE5F1), Color(0xFFF3A9D0), Color(0xFF9ED8F5))
             }
             var drawerOpen by remember { mutableStateOf(false) }
             val gridColumns = remember { mutableIntStateOf(prefs.getInt("grid_columns", 4).coerceIn(3, 6)) }
