@@ -21,6 +21,11 @@ class PlushKeyboardService : InputMethodService() {
         val language = prefs.getString("keyboard_language", "English") ?: "English"
         val soundEnabled = prefs.getBoolean("key_sound", false)
         val vibrationEnabled = prefs.getBoolean("key_vibration", true)
+        val furStrength = prefs.getFloat("fur_level", 0.75f).coerceIn(0.2f, 1f)
+        val pinkHighlight = blend(Color.WHITE, palettePink, furStrength * 0.72f)
+        val blueHighlight = blend(Color.WHITE, paletteBlue, furStrength * 0.72f)
+        val pinkShade = blend(palettePink, Color.BLACK, 0.08f * furStrength)
+        val blueShade = blend(paletteBlue, Color.BLACK, 0.08f * furStrength)
 
         val palettePink = when (palette) {
             1 -> Color.rgb(158, 220, 247)
@@ -80,12 +85,12 @@ class PlushKeyboardService : InputMethodService() {
                     background = GradientDrawable(
                         GradientDrawable.Orientation.TL_BR,
                         if (rowIndex % 2 == 0)
-                            intArrayOf(Color.WHITE, palettePink, palettePink)
+                            intArrayOf(Color.WHITE, pinkHighlight, pinkShade)
                         else
-                            intArrayOf(Color.WHITE, paletteBlue, paletteBlue)
+                            intArrayOf(Color.WHITE, blueHighlight, blueShade)
                     ).apply {
                         cornerRadius = 18f
-                        setStroke(2, Color.WHITE)
+                        setStroke((1 + furStrength * 2).toInt(), Color.WHITE)
                     }
                     setOnClickListener {
                         if (soundEnabled) playSoundEffect(android.view.SoundEffectConstants.CLICK)
@@ -127,4 +132,14 @@ class PlushKeyboardService : InputMethodService() {
             else -> connection.commitText(if (upperCase) label.uppercase() else label, 1)
         }
     }
+}
+
+private fun blend(from: Int, to: Int, amount: Float): Int {
+    val t = amount.coerceIn(0f, 1f)
+    val inverse = 1f - t
+    return Color.rgb(
+        (Color.red(from) * inverse + Color.red(to) * t).toInt(),
+        (Color.green(from) * inverse + Color.green(to) * t).toInt(),
+        (Color.blue(from) * inverse + Color.blue(to) * t).toInt()
+    )
 }
