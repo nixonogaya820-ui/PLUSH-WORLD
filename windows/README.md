@@ -1,13 +1,26 @@
 # PLUSH WORLD — Windows Edition
 
-A lightweight Windows 10/11 companion app for the PLUSH WORLD theme.
+PLUSH WORLD is a lightweight Windows 10/11 companion app designed for modest laptops.
+
+## Current features
+- Six tabs: Home, Appearance, Wallpaper, Icons & Cursor, Keyboard, Settings.
+- Apply a selected image as the Windows desktop wallpaper.
+- Five selectable PLUSH palettes, saved locally in Pictures/PLUSH WORLD/settings.json.
+- Set supported Windows app/system surfaces to dark or light mode.
+- Generate nine reusable PNG-backed .ico files for shortcuts and folders.
+- Generate a custom paw .cur cursor and apply it to the Arrow and Hand pointer roles for the current Windows user; restore the default pointer overrides.
+- Launch Windows' built-in on-screen keyboard and open Windows language, typing and accessibility settings.
+- Generated assets are stored in Pictures/PLUSH WORLD.
 
 ## Build
-Run on Windows with .NET 8 SDK:
+The GitHub Actions workflow builds a self-contained Windows x64 executable:
 ```powershell
-dotnet publish PlushWorld.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+dotnet publish windows/PlushWorld.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/windows
 ```
 
-The app currently provides wallpaper application, Windows personalization shortcuts, mouse pointer settings, Windows on-screen keyboard launch, language/typing settings, and light/dark mode preferences.
-
-Windows restricts third-party apps from silently replacing system icons, cursor schemes, or the physical keyboard. Those settings must be confirmed through Windows settings. The built-in on-screen keyboard is opened through Windows.
+## Windows limitations
+- The app does not replace the physical keyboard. It launches the Windows on-screen keyboard; Windows controls its layout and supported languages.
+- Icon files are generated for the user to assign to individual shortcuts via Properties → Change Icon. Windows does not permit a normal app to silently replace every app's icon.
+- Some third-party apps keep their own appearance and do not follow Windows theme settings.
+- Applying cursor scheme changes is per Windows user and may require signing out/in on some Windows builds.
+- No background service or internet connection is required for wallpaper, palette preferences, icon generation or cursor generation.
