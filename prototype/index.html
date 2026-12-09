@@ -22,7 +22,7 @@
 <section id="tab-apps" class="tabpage panel"><h3>📱 Plush apps</h3><div class="appgrid" id="appgrid"></div><h4>Home screen tools</h4><div class="appgrid"><div class="app-tile">📁 Folders</div><div class="app-tile">🧩 Widgets</div><div class="app-tile">🔎 App search</div><div class="app-tile">✨ Icon style</div></div><p class="muted">Folders and widgets shown here are design previews; native launcher implementation is still required.</p></section>
 <section id="tab-keyboard" class="tabpage panel"><h3>⌨️ Plush keyboard</h3><div class="setting"><label for="language">Keyboard language</label><select id="language"><option>English</option><option>Kiswahili</option><option>French</option><option>German</option><option>Spanish</option><option>Portuguese</option><option>Italian</option><option>Turkish</option><option>Dutch</option></select></div><div class="keyboardTools fur">▦　😀　GIF　▤　⚙　✿　🎙</div><div class="keys" id="keys"></div></section>
 <section id="tab-emojis" class="tabpage panel"><h3>😀 Emoji library</h3><input id="emojiSearch" placeholder="Search emoji characters" style="width:100%;padding:12px;border-radius:14px;border:1px solid #d9b9cd"><div id="emojiCategories"></div><div class="emoji-grid" id="emojiGrid"></div><p class="muted">Emoji availability and appearance depend on the device's Unicode font and OS version.</p></section>
-<section id="tab-settings" class="tabpage panel"><h3>⚙️ Settings</h3><div class="setting"><label for="fur">Fur texture strength</label><input id="fur" type="range" min="20" max="100" value="75"></div><div class="setting"><label for="sound">Key sound preview</label><input id="sound" type="checkbox"></div><div class="setting"><label for="vibration">Vibration preview</label><input id="vibration" type="checkbox" checked></div><button class="action" id="install" hidden>Install PLUSH WORLD</button><button class="action" id="reset">Reset settings</button><p class="status" id="status" role="status"></p><div class="deviceNote"><b>Device support</b><br>Native Android provides deeper home and keyboard integration.</div></section></main>
+<section id="tab-settings" class="tabpage panel"><h3>⚙️ Settings</h3><div class="setting"><label for="fur">Fur texture strength</label><input id="fur" type="range" min="20" max="100" value="75"></div><div class="setting"><label for="sound">Key sound preview</label><input id="sound" type="checkbox"></div><div class="setting"><label for="vibration">Vibration preview</label><input id="vibration" type="checkbox" checked></div><h3>📱 Android device integration</h3><p class="muted">Open Android system settings to choose PLUSH WORLD. Full default-launcher permission requires the installed Android app; a browser cannot grant that role by itself.</p><button class="action" id="openLauncherSettings" type="button">Set default launcher</button><button class="action" id="openKeyboardSettings" type="button">Enable PLUSH keyboard</button><button class="action" id="chooseKeyboard" type="button">Choose PLUSH keyboard</button><p class="muted">On Windows, these controls explain the Android-only setup. Install the Android APK on your phone to activate launcher and keyboard integration.</p><button class="action" id="install" hidden>Install PLUSH WORLD</button><button class="action" id="reset">Reset settings</button><p class="status" id="status" role="status"></p><div class="deviceNote"><b>Device support</b><br>Native Android provides deeper home and keyboard integration.</div></section></main>
 <script>
 const themes={pink:["#f5a9d0","#9ed8f5","#fff0dc","#f8b9d7"],blue:["#9ed8f5","#c7eaff","#fff0dc","#b8e5fb"],purple:["#c9b0ef","#b8e2f4","#fff0e7","#d2c0f1"],white:["#f4e4d0","#cbeafa","#fff7e9","#f4e8d8"],rainbow:["#f5a9d0","#9ed8f5","#fff0dc","linear-gradient(135deg,#f8b9d7,#b8e5fb,#d2c0f1)"]};
 const defaults={theme:"pink",language:"English",fur:75,sound:false,vibration:true};
@@ -47,6 +47,21 @@ document.getElementById("fur").addEventListener("input",e=>{settings.fur=Number(
 document.getElementById("sound").addEventListener("change",e=>{settings.sound=e.target.checked;save();status.textContent="Sound preference saved."});
 document.getElementById("vibration").addEventListener("change",e=>{settings.vibration=e.target.checked;save();status.textContent="Vibration preference saved."});
 document.getElementById("reset").addEventListener("click",()=>{settings={...defaults};apply();status.textContent="Settings reset."});
+function openAndroidSettings(action){
+ const isAndroid=/Android/i.test(navigator.userAgent);
+ if(!isAndroid){status.textContent="Android-only feature. Install the PLUSH WORLD Android APK on your phone to set the default launcher or keyboard.";return}
+ const intents={
+  home:"intent:#Intent;action=android.settings.HOME_SETTINGS;end",
+  ime:"intent:#Intent;action=android.settings.INPUT_METHOD_SETTINGS;end",
+  picker:"intent:#Intent;action=android.settings.INPUT_METHOD_SETTINGS;end"
+ };
+ status.textContent="Opening Android settings…";
+ window.location.href=intents[action];
+}
+document.getElementById("openLauncherSettings").addEventListener("click",()=>openAndroidSettings("home"));
+document.getElementById("openKeyboardSettings").addEventListener("click",()=>openAndroidSettings("ime"));
+document.getElementById("chooseKeyboard").addEventListener("click",()=>openAndroidSettings("picker"));
+
 const rows=["1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
 document.getElementById("keys").innerHTML=rows.map(row=>[...row].map(c=>'<div class="key fur">'+c+'</div>').join("")).join("");
 document.getElementById("keys").addEventListener("click",()=>{if(settings.sound){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=620;g.gain.value=.025;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.035);o.onended=()=>a.close()}catch{}}if(settings.vibration&&navigator.vibrate)navigator.vibrate(12)});
