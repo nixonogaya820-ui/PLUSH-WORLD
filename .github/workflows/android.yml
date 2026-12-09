@@ -8,10 +8,6 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
-concurrency:
-  group: plush-world-android-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
