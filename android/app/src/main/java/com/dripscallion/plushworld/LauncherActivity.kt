@@ -134,8 +134,8 @@ class LauncherActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PlushShortcut(label: String, symbol: String, modifier: Modifier, tint: Color, onClick: () -> Unit) {
-    Column(modifier.plushFur(tint, 22.dp).clickable(onClick = onClick).padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun PlushShortcut(label: String, symbol: String, modifier: Modifier, tint: Color, furStrength: Float, onClick: () -> Unit) {
+    Column(modifier.plushFur(tint, 22.dp, furStrength).clickable(onClick = onClick).padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(symbol, fontSize = 24.sp)
         Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF55364D))
     }
