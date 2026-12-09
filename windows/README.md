@@ -9,7 +9,7 @@ PLUSH WORLD is a lightweight Windows 10/11 companion app designed for modest lap
 - Set supported Windows app/system surfaces to dark or light mode.
 - Generate nine reusable PNG-backed .ico files for shortcuts and folders.
 - Generate a custom paw .cur cursor and apply it to the Arrow and Hand pointer roles for the current Windows user; restore the default pointer overrides.
-- Launch Windows' built-in on-screen keyboard and open Windows language, typing and accessibility settings.
+- Open the floating PLUSH keyboard with English, Kiswahili, French, Spanish, German, Turkish and Arabic character layouts. It sends Unicode keystrokes into the currently focused normal text field, runs locally/offline, and can be used in many Windows apps.\n- Launch Windows' built-in on-screen keyboard separately and open Windows language, typing and accessibility settings.
 - Generated assets are stored in Pictures/PLUSH WORLD.
 
 ## Build
