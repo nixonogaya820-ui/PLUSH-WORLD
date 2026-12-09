@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -59,6 +61,13 @@ class LauncherActivity : ComponentActivity() {
             var drawerOpen by remember { mutableStateOf(false) }
             val gridColumns = remember { mutableIntStateOf(prefs.getInt("grid_columns", 4).coerceIn(3, 6)) }
             val furStrength = remember { prefs.getFloat("fur_level", 0.75f).coerceIn(0.2f, 1f) }
+            val iconStyle = prefs.getString("app_icon_style", "plush") ?: "plush"
+            val iconShape = when (iconStyle) {
+                "circle" -> CircleShape
+                "squircle" -> RoundedCornerShape(28.dp)
+                "rounded" -> RoundedCornerShape(15.dp)
+                else -> RoundedCornerShape(22.dp)
+            }
             var search by remember { mutableStateOf("") }
             val shownApps = apps.filter { it.label.contains(search, ignoreCase = true) }
             MaterialTheme {
@@ -95,7 +104,7 @@ class LauncherActivity : ComponentActivity() {
                             LazyVerticalGrid(columns = GridCells.Fixed(gridColumns.intValue), modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 10.dp)) {
                                 items(shownApps, key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Box(Modifier.size(54.dp).plushFur(colors[1], 18.dp, furStrength).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(42.dp)) }
+                                        Box(Modifier.size(54.dp).clip(iconShape).plushFur(colors[1], 18.dp, furStrength).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(42.dp)) }
                                         Text(app.label, color = Color(0xFFFFE9FF), fontSize = 11.sp, maxLines = 1)
                                     }
                                 }
@@ -105,7 +114,7 @@ class LauncherActivity : ComponentActivity() {
                             LazyVerticalGrid(columns = GridCells.Fixed(gridColumns.intValue), modifier = Modifier.heightIn(max = 250.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                                 items(apps.take(12), key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Box(Modifier.size(50.dp).plushFur(colors[1], 16.dp, furStrength).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(38.dp)) }
+                                        Box(Modifier.size(50.dp).clip(iconShape).plushFur(colors[1], 16.dp, furStrength).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(38.dp)) }
                                         Text(app.label, color = Color(0xFF493B4B), fontSize = 10.sp, maxLines = 1)
                                     }
                                 }
