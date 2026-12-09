@@ -2,22 +2,27 @@
 
 **Your Device. Your Style. Your Language.**
 
-PLUSH WORLD is a cross-device plush-theme project focused on visible soft 3D fur textures across supported UI surfaces.
+A cross-device plush-theme project focused on soft, raised, visible fur-inspired styling.
 
-## Current status
-- Cloudflare preview: https://plush-world.nixonogaya820.workers.dev
-- Five palettes: Pink Bunny, Baby Blue Plush, Purple Cloud, White Teddy, Rainbow Cotton
-- Web preview demonstrates plush-style chat bubbles, keyboard keys, controls and icons.
-- Android launcher, custom keyboard (IME), wallpapers and Windows companion are planned/in progress.
+## Live preview
+https://plush-world.nixonogaya820.workers.dev
 
-## Platform limitation
-A normal Android app cannot force every third-party app (such as Facebook or WhatsApp) to render custom fur textures. PLUSH WORLD can provide its own launcher, keyboard, wallpapers and widgets, and use manufacturer-supported theme APIs where available. Windows can customize supported desktop elements but cannot physically change a hardware keyboard.
+## Current implementation
+- Browser prototype with five selectable palettes and plush-styled chat, keyboard and icons.
+- Android Kotlin/Jetpack Compose app foundation.
+- Initial Android input-method keyboard service with soft raised key styling.
+- Shared theme tokens in `theme-engine/theme-tokens.json`.
+
+## Android build
+Open the `android/` folder in Android Studio and let Gradle sync. Build and test on an Android device or emulator. The keyboard must be enabled by the user in Android Settings > Languages & input > On-screen keyboard.
+
+## Platform limitations
+A normal app cannot force every third-party app to render custom fur textures. PLUSH WORLD can style its own launcher, keyboard, wallpapers and widgets, and use manufacturer-supported theme APIs where available. Windows can customize supported desktop elements but cannot physically change a hardware keyboard.
 
 ## Project structure
 - `prototype/` — browser preview
-- `android/` — Android implementation
-- `desktop/` — Windows companion
+- `android/` — Android app and keyboard foundation
 - `theme-engine/` — shared theme tokens and palettes
 
-## Owner
-Maintained by the PLUSH WORLD creator.
+## Status
+Early development foundation. An APK has not yet been built or device-tested.
