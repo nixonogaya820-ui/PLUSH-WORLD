@@ -120,7 +120,7 @@ class PlushKeyboardService : InputMethodService() {
                 val action = currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)
                 if (action != null && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
                     connection.performEditorAction(action)
-                } else connection.commitText("\\n", 1)
+                } else connection.commitText("\n", 1)
             }
             "space" -> connection.commitText(" ", 1)
             "⇧" -> { upperCase = !upperCase; setInputView(onCreateInputView()) }
