@@ -12,7 +12,6 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -215,7 +214,7 @@ private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boole
 @Composable
 private fun PlushPatternBackdrop(p: PlushPalette) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.pink.copy(alpha=.72f),p.base,p.blue.copy(alpha=.68f))))) {
-        Canvas(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val w=size.width; val h=size.height
             for(i in 0..17) {
                 val x=((i*137)%997)/997f*w; val y=((i*211+45)%991)/991f*h
