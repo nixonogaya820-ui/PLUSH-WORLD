@@ -228,6 +228,19 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean, String)
                                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
+                            Text("🌍 REAL PHOTO WALLPAPERS", fontWeight = FontWeight.Bold)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Image(painter = painterResource(R.drawable.wallpaper_waterfall), contentDescription = "Waterfall Paradise", modifier = Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                Image(painter = painterResource(R.drawable.wallpaper_beach), contentDescription = "Tropical Beach", modifier = Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Image(painter = painterResource(R.drawable.wallpaper_mountain), contentDescription = "Mountain Lake", modifier = Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                Image(painter = painterResource(R.drawable.wallpaper_bamboo), contentDescription = "Bamboo Forest", modifier = Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Image(painter = painterResource(R.drawable.wallpaper_aurora), contentDescription = "Aurora Lake", modifier = Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                Image(painter = painterResource(R.drawable.wallpaper_lavender), contentDescription = "Lavender Fields", modifier = Modifier.weight(1f).height(110.dp).clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            }
                             Text("Apply selected wallpaper", fontWeight = FontWeight.SemiBold)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = { onWallpaper(selectedIndex, false, wallpaperStyle) }, modifier = Modifier.weight(1f)) { Text("Home screen") }
