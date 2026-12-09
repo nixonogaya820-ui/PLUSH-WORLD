@@ -61,6 +61,7 @@ class LauncherActivity : ComponentActivity() {
             val shownApps = apps.filter { it.label.contains(search, ignoreCase = true) }
             MaterialTheme {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colors))) {
+                    PlushHomeDecor()
                     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 22.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column {
@@ -161,4 +162,28 @@ private fun Modifier.plushFur(base: Color, radius: androidx.compose.ui.unit.Dp):
         cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner),
         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
     )
+}
+
+@Composable
+private fun PlushHomeDecor() {
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+        val w=size.width; val h=size.height
+        for(i in 0..19) {
+            val x=((i*137)%997)/997f*w; val y=((i*211+31)%991)/991f*h
+            if(i%2==0) {
+                for(j in 0..5) { val a=j*Math.PI/3; drawCircle(Color.White.copy(alpha=.72f),7f,Offset(x+kotlin.math.cos(a).toFloat()*10f,y+kotlin.math.sin(a).toFloat()*10f)) }
+                drawCircle(Color(0xFFFFD66E),4f,Offset(x,y))
+            } else {
+                val path=androidx.compose.ui.graphics.Path()
+                for(j in 0..9){val a=-Math.PI/2+j*Math.PI/5;val r=if(j%2==0)13f else 5f;val px=x+kotlin.math.cos(a).toFloat()*r;val py=y+kotlin.math.sin(a).toFloat()*r;if(j==0)path.moveTo(px,py) else path.lineTo(px,py)}
+                path.close();drawPath(path,Color(0xFFFFD66E).copy(alpha=.85f))
+            }
+        }
+        for(i in 0..2) {
+            val x=w*(.2f+i*.3f);val y=h*(.28f+i*.3f)
+            drawOval(Color.White.copy(alpha=.28f),Offset(x-15f,y-38f),androidx.compose.ui.geometry.Size(12f,34f))
+            drawOval(Color.White.copy(alpha=.28f),Offset(x+3f,y-38f),androidx.compose.ui.geometry.Size(12f,34f))
+            drawCircle(Color.White.copy(alpha=.32f),21f,Offset(x,y))
+        }
+    }
 }
