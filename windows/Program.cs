@@ -128,7 +128,7 @@ sealed class PlushForm : Form
     void BuildKeyboard(FlowLayoutPanel p)
     {
         AddSection(p, "WINDOWS KEYBOARD");
-        AddCard(p, "Open on-screen keyboard", "Launch Windows OSK. Works with mouse and touch; Windows controls its layout.", LaunchKeyboard);
+        AddCard(p, "Open PLUSH keyboard", "Floating fluffy keyboard for typing into normal text fields across Windows apps.", LaunchKeyboard);\n        AddCard(p, "Open Windows keyboard", "Launch the built-in Windows on-screen keyboard.", LaunchWindowsKeyboard);
         AddCard(p, "Touch keyboard settings", "Open Windows typing settings for the touch keyboard.", () => OpenUri("ms-settings:typing"));
         AddCard(p, "Language & layouts", "Add languages and keyboard layouts in Windows.", () => OpenUri("ms-settings:regionlanguage"));
         AddCard(p, "Accessibility keyboard", "Open Windows accessibility options for keyboard controls.", () => OpenUri("ms-settings:easeofaccess-keyboard"));
@@ -298,7 +298,14 @@ sealed class PlushForm : Form
 
     void LaunchKeyboard()
     {
-        try { Process.Start(new ProcessStartInfo("osk.exe") { UseShellExecute=true }); SetStatus("Windows on-screen keyboard opened. Windows manages its language layouts."); }
+        var keyboard = new PlushTypingKeyboard();
+        keyboard.Show(this);
+        SetStatus("PLUSH typing keyboard opened. It works offline in normal text fields across Windows apps.");
+    }
+
+    void LaunchWindowsKeyboard()
+    {
+        try { Process.Start(new ProcessStartInfo("osk.exe") { UseShellExecute=true }); SetStatus("Windows on-screen keyboard opened."); }
         catch { OpenUri("ms-settings:easeofaccess-keyboard"); }
     }
 
@@ -326,4 +333,109 @@ sealed class PlushForm : Form
     void OpenUri(string uri) { try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute=true }); } catch(Exception ex) { SetStatus(ex.Message); } }
     void OpenPath(string path) { try { Directory.CreateDirectory(path); Process.Start(new ProcessStartInfo(path) { UseShellExecute=true }); } catch(Exception ex) { SetStatus(ex.Message); } }
     void Run(string file,string? args=null) { try { Process.Start(new ProcessStartInfo(file,args??"") { UseShellExecute=true }); } catch(Exception ex) { SetStatus(ex.Message); } }
+}
+
+
+sealed class PlushTypingKeyboard : Form
+{
+    [StructLayout(LayoutKind.Sequential)]
+    struct INPUT { public uint type; public InputUnion U; }
+    [StructLayout(LayoutKind.Explicit)]
+    struct InputUnion { [FieldOffset(0)] public KEYBDINPUT ki; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr dwExtraInfo; }
+    [DllImport("user32.dll", SetLastError=true)]
+    static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+    const uint INPUT_KEYBOARD=1, KEYEVENTF_KEYUP=0x0002, KEYEVENTF_UNICODE=0x0004;
+
+    readonly FlowLayoutPanel keyPanel = new() { Dock=DockStyle.Fill, Padding=new Padding(10), BackColor=Color.FromArgb(36,22,57), FlowDirection=FlowDirection.TopDown, WrapContents=false, AutoScroll=true };
+    readonly ComboBox language = new() { DropDownStyle=ComboBoxStyle.DropDownList, Width=170, BackColor=Color.FromArgb(64,42,85), ForeColor=Color.White };
+    readonly Label hint = new() { AutoSize=true, ForeColor=Color.FromArgb(225,205,245), Padding=new Padding(8) };
+    string selectedLanguage="English";
+    bool shifted=false;
+
+    public PlushTypingKeyboard()
+    {
+        Text="PLUSH WORLD Keyboard";
+        Size=new Size(760,330); MinimumSize=new Size(600,280);
+        FormBorderStyle=FormBorderStyle.SizableToolWindow;
+        ShowInTaskbar=false; TopMost=true; BackColor=Color.FromArgb(29,17,47);
+        var top=new FlowLayoutPanel { Dock=DockStyle.Top, Height=48, Padding=new Padding(10,7,8,4), BackColor=Color.FromArgb(48,29,72) };
+        top.Controls.Add(new Label { Text="🐾 PLUSH KEYBOARD", AutoSize=true, ForeColor=Color.FromArgb(245,220,255), Font=new Font("Segoe UI",11,FontStyle.Bold), Padding=new Padding(3,5,12,0) });
+        language.Items.AddRange(new object[]{"English","Kiswahili","Français","Español","Deutsch","Türkçe","العربية"});
+        language.SelectedIndex=0; language.SelectedIndexChanged+=(_,_)=>{selectedLanguage=language.SelectedItem?.ToString()??"English"; BuildKeys();};
+        top.Controls.Add(language);
+        top.Controls.Add(new Label { Text="Select a text field, then tap keys. Works offline.", AutoSize=true, ForeColor=Color.FromArgb(210,195,226), Padding=new Padding(5,7,0,0) });
+        Controls.Add(keyPanel); Controls.Add(top); Controls.Add(hint);
+        hint.Dock=DockStyle.Bottom;
+        BuildKeys();
+    }
+
+    protected override bool ShowWithoutActivation => true;
+    protected override CreateParams CreateParams
+    {
+        get { var cp=base.CreateParams; cp.ExStyle|=0x08000000; return cp; } // WS_EX_NOACTIVATE
+    }
+
+    void BuildKeys()
+    {
+        keyPanel.Controls.Clear();
+        string[] rows;
+        if(selectedLanguage=="العربية")
+            rows=new[]{"ض ص ث ق ف غ ع ه خ ح ج","ش س ي ب ل ا ت ن م ك ط","ئ ء ؤ ر لا ى ة و ز ظ"};
+        else
+            rows=new[]{"1234567890","qwertyuiop","asdfghjkl","zxcvbnm"};
+        foreach(var row in rows)
+        {
+            var line=new FlowLayoutPanel { AutoSize=true, WrapContents=false, BackColor=Color.Transparent, Margin=new Padding(0,2,0,3) };
+            foreach(char ch in row.Where(ch=>!char.IsWhiteSpace(ch)))
+                AddKey(line,ch.ToString(),()=>TypeText(shifted?ch.ToString().ToUpperInvariant():ch.ToString()),false);
+            keyPanel.Controls.Add(line);
+        }
+        var extras=new FlowLayoutPanel { AutoSize=true, WrapContents=false, Margin=new Padding(0,3,0,3) };
+        string special=selectedLanguage switch {
+            "Français"=>"é è à ù ç â ê î ô û ë ï ü",
+            "Español"=>"ñ á é í ó ú ü ¿ ¡",
+            "Deutsch"=>"ä ö ü ß",
+            "Türkçe"=>"ğ ü ş ı ö ç",
+            "العربية"=>"، ؛ ؟ ء ة ى",
+            _=>"@ # $ % & - _ + = . , ? !"
+        };
+        foreach(var token in special.Split(' ',StringSplitOptions.RemoveEmptyEntries))
+            AddKey(extras,token,()=>TypeText(token),false);
+        AddKey(extras,"Shift",()=>{shifted=!shifted;hint.Text=shifted?"Shift enabled for next letters.":"Shift off.";},true);
+        AddKey(extras,"⌫",SendBackspace,true);
+        AddKey(extras,"Space",()=>TypeText(" "),true);
+        AddKey(extras,"Enter",SendEnter,true);
+        AddKey(extras,"Close",Close,true);
+        keyPanel.Controls.Add(extras);
+    }
+
+    void AddKey(FlowLayoutPanel row,string label,Action action,bool wide)
+    {
+        var b=new Button { Text=label, Width=wide?(label=="Space"?150:label=="Close"?76:label=="Enter"?76:label=="Shift"?76:54):42, Height=42, Margin=new Padding(3), FlatStyle=FlatStyle.Flat, BackColor=label=="Close"?Color.FromArgb(130,69,143):Color.FromArgb(84,53,112), ForeColor=Color.White, Font=new Font("Segoe UI",10,FontStyle.Bold), UseVisualStyleBackColor=false };
+        b.FlatAppearance.BorderColor=Color.FromArgb(184,135,218); b.FlatAppearance.BorderSize=1;
+        b.Click+=(_,_)=>action(); row.Controls.Add(b);
+    }
+
+    static void TypeText(string value)
+    {
+        var inputs=new List<INPUT>();
+        foreach(char ch in value)
+        {
+            inputs.Add(new INPUT { type=INPUT_KEYBOARD, U=new InputUnion { ki=new KEYBDINPUT { wScan=ch, dwFlags=KEYEVENTF_UNICODE } } });
+            inputs.Add(new INPUT { type=INPUT_KEYBOARD, U=new InputUnion { ki=new KEYBDINPUT { wScan=ch, dwFlags=KEYEVENTF_UNICODE|KEYEVENTF_KEYUP } } });
+        }
+        if(inputs.Count>0) SendInput((uint)inputs.Count,inputs.ToArray(),Marshal.SizeOf<INPUT>());
+    }
+    static void SendVirtualKey(ushort key)
+    {
+        var inputs=new[]{
+            new INPUT { type=INPUT_KEYBOARD,U=new InputUnion { ki=new KEYBDINPUT { wVk=key } } },
+            new INPUT { type=INPUT_KEYBOARD,U=new InputUnion { ki=new KEYBDINPUT { wVk=key,dwFlags=KEYEVENTF_KEYUP } } }
+        };
+        SendInput(2,inputs,Marshal.SizeOf<INPUT>());
+    }
+    static void SendBackspace()=>SendVirtualKey(0x08);
+    static void SendEnter()=>SendVirtualKey(0x0D);
 }
