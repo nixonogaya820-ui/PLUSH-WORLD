@@ -86,6 +86,31 @@ class PlushKeyboardService : InputMethodService() {
             letterRows + listOf(listOf("?123",",","🌐","space",".","↵"))
         }
 
+        // Quick plush emoji strip for fast expressive typing.
+        val emojiStrip = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(2, 2, 2, 5)
+        }
+        listOf("🐰", "🌸", "⭐", "💗", "✨", "🧸", "🌷").forEach { emoji ->
+            val emojiKey = Button(this).apply {
+                text = emoji
+                textSize = 18f
+                isAllCaps = false
+                setTextColor(Color.rgb(75, 54, 73))
+                background = FurTextureDrawable(blueHighlight, 16f, furStrength)
+                setOnClickListener {
+                    if (soundEnabled) playSoundEffect(android.view.SoundEffectConstants.CLICK)
+                    if (vibrationEnabled) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    currentInputConnection?.commitText(emoji, 1)
+                }
+            }
+            emojiStrip.addView(emojiKey, LinearLayout.LayoutParams(0, 40, 1f).apply {
+                setMargins(2, 1, 2, 1)
+            })
+        }
+        root.addView(emojiStrip)
+
         rows.forEachIndexed { rowIndex, labels ->
             val line = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
