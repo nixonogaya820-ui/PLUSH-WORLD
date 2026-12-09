@@ -21,12 +21,6 @@ class PlushKeyboardService : InputMethodService() {
         val language = prefs.getString("keyboard_language", "English") ?: "English"
         val soundEnabled = prefs.getBoolean("key_sound", false)
         val vibrationEnabled = prefs.getBoolean("key_vibration", true)
-        val furStrength = prefs.getFloat("fur_level", 0.75f).coerceIn(0.2f, 1f)
-        val pinkHighlight = blend(Color.WHITE, palettePink, furStrength * 0.72f)
-        val blueHighlight = blend(Color.WHITE, paletteBlue, furStrength * 0.72f)
-        val pinkShade = blend(palettePink, Color.BLACK, 0.08f * furStrength)
-        val blueShade = blend(paletteBlue, Color.BLACK, 0.08f * furStrength)
-
         val palettePink = when (palette) {
             1 -> Color.rgb(158, 220, 247)
             2 -> Color.rgb(188, 169, 234)
@@ -41,6 +35,12 @@ class PlushKeyboardService : InputMethodService() {
             4 -> Color.rgb(158, 220, 244)
             else -> Color.rgb(169, 221, 245)
         }
+
+        val furStrength = prefs.getFloat("fur_level", 0.75f).coerceIn(0.2f, 1f)
+        val pinkHighlight = blend(Color.WHITE, palettePink, furStrength * 0.72f)
+        val blueHighlight = blend(Color.WHITE, paletteBlue, furStrength * 0.72f)
+        val pinkShade = blend(palettePink, Color.BLACK, 0.08f * furStrength)
+        val blueShade = blend(paletteBlue, Color.BLACK, 0.08f * furStrength)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
