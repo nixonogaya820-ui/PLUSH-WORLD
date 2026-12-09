@@ -43,7 +43,7 @@ private data class PlushPalette(val name:String, val pink:Color, val blue:Color,
 private val palettes = listOf(
     PlushPalette("Pink Bunny", Color(0xFFF4A9CF), Color(0xFFA9DDF5), Color(0xFFFFE7F3)),
     PlushPalette("Baby Blue", Color(0xFFF6B9D9), Color(0xFF9EDCF7), Color(0xFFE4F6FF)),
-    PlushPalette("Purple Cloud", Color(0xFFE9B9E0), Color(0xFFBCA9EA), Color(0xFFF1E9FF)),
+    PlushPalette("Purple Cloud", Color(0xFFFF55C8), Color(0xFF8A24E8), Color(0xFF09051B)),
     PlushPalette("White Teddy", Color(0xFFEFDCC8), Color(0xFFC8E9F7), Color(0xFFFFF4E5)),
     PlushPalette("Rainbow Cotton", Color(0xFFF2A9CF), Color(0xFF9EDCF4), Color(0xFFFFE9D5))
 )
@@ -87,8 +87,8 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
         Box(Modifier.fillMaxSize()) {
             PlushPatternBackdrop(selected)
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text("🧸 PLUSH WORLD", fontSize = 27.sp, fontWeight = FontWeight.Black, color = Color(0xFF54384F))
-                Text("Launcher control centre", color = Color(0xFF765B73))
+                Text("🧸 PLUSH WORLD", fontSize = 27.sp, fontWeight = FontWeight.Black, color = Color(0xFF5B237F))
+                Text("Launcher control centre", color = Color(0xFF8753A8))
                 Spacer(Modifier.height(10.dp))
                 ScrollableTabRow(selectedTabIndex = activeTab, edgePadding = 0.dp) {
                     tabs.forEachIndexed { index, title -> Tab(selected = activeTab == index, onClick = { activeTab = index }, text = { Text(title) }) }
