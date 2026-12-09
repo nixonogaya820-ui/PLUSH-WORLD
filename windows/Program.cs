@@ -37,7 +37,7 @@ sealed class PlushForm : Form
     {
         Directory.CreateDirectory(dataDir);
         LoadPreferences();
-        Text = "PLUSH WORLD — Windows Edition";
+        Text = "PLUSH WORLD — Laptops";
         MinimumSize = new Size(800, 600);
         Size = new Size(1020, 740);
         StartPosition = FormStartPosition.CenterScreen;
@@ -53,24 +53,22 @@ sealed class PlushForm : Form
         header.Controls.Add(new Label { Text = "🐻  PLUSH WORLD", Font = new Font("Segoe UI", 25, FontStyle.Bold), AutoSize = true, ForeColor = Color.FromArgb(242, 218, 255), Location = new Point(24, 12) });
         header.Controls.Add(new Label { Text = "Your Device. Your Style. Your Language.", AutoSize = true, ForeColor = Color.FromArgb(216, 197, 234), Location = new Point(30, 66) });
         var tabs = new TabControl { Dock = DockStyle.Fill, Appearance = TabAppearance.Normal, Padding = new Point(18, 7) };
-        tabs.TabPages.Add(MakeTab("Home", "Welcome to your soft desktop."));
-        tabs.TabPages.Add(MakeTab("Appearance", "Choose a PLUSH palette and Windows look."));
-        tabs.TabPages.Add(MakeTab("Wallpaper", "Apply a picture as your desktop background."));
-        tabs.TabPages.Add(MakeTab("Icons & Cursor", "Generate PLUSH icon and cursor files."));
-        tabs.TabPages.Add(MakeTab("Keyboard", "Use Windows' built-in on-screen keyboard."));
-        tabs.TabPages.Add(MakeTab("Settings", "Language, accessibility and app preferences."));
+        var laptopPage = MakeTab("Laptops", "Everything for your Windows laptop is organised here.");
+        tabs.TabPages.Add(laptopPage);
         status.Dock = DockStyle.Bottom;
         status.Height = 42;
         status.BackColor = Color.FromArgb(39, 23, 62);
         Controls.Add(tabs);
         Controls.Add(status);
         Controls.Add(header);
-        BuildHome((FlowLayoutPanel)tabs.TabPages[0].Controls[0]);
-        BuildAppearance((FlowLayoutPanel)tabs.TabPages[1].Controls[0]);
-        BuildWallpaper((FlowLayoutPanel)tabs.TabPages[2].Controls[0]);
-        BuildIcons((FlowLayoutPanel)tabs.TabPages[3].Controls[0]);
-        BuildKeyboard((FlowLayoutPanel)tabs.TabPages[4].Controls[0]);
-        BuildSettings((FlowLayoutPanel)tabs.TabPages[5].Controls[0]);
+        var laptopPanel = (FlowLayoutPanel)laptopPage.Controls[0];
+        AddSection(laptopPanel, "WELCOME TO PLUSH WORLD FOR LAPTOPS");
+        BuildHome(laptopPanel);
+        BuildAppearance(laptopPanel);
+        BuildWallpaper(laptopPanel);
+        BuildIcons(laptopPanel);
+        BuildKeyboard(laptopPanel);
+        BuildSettings(laptopPanel);
     }
 
     TabPage MakeTab(string name, string description)
