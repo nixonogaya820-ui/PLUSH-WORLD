@@ -56,12 +56,34 @@ class PlushKeyboardService : InputMethodService() {
                 listOf("ABC","⌫","space","↵")
             )
         } else {
-            listOf(
-                listOf("q","w","e","r","t","y","u","i","o","p"),
-                listOf("a","s","d","f","g","h","j","k","l"),
-                listOf("⇧","z","x","c","v","b","n","m","⌫"),
-                listOf("?123",",","🌐","space",".","↵")
-            )
+            val letterRows = when (language) {
+                "French" -> listOf(
+                    listOf("a","z","e","r","t","y","u","i","o","p"),
+                    listOf("q","s","d","f","g","h","j","k","l","m"),
+                    listOf("⇧","w","x","c","v","b","n","⌫")
+                )
+                "Spanish" -> listOf(
+                    listOf("q","w","e","r","t","y","u","i","o","p"),
+                    listOf("a","s","d","f","g","h","j","k","l","ñ"),
+                    listOf("⇧","z","x","c","v","b","n","m","⌫")
+                )
+                "German" -> listOf(
+                    listOf("q","w","e","r","t","z","u","i","o","p"),
+                    listOf("a","s","d","f","g","h","j","k","l","ß"),
+                    listOf("⇧","y","x","c","v","b","n","m","⌫")
+                )
+                "Turkish" -> listOf(
+                    listOf("q","w","e","r","t","y","u","ı","o","p"),
+                    listOf("a","s","d","f","g","h","j","k","l","ş"),
+                    listOf("⇧","z","x","c","v","b","n","m","⌫")
+                )
+                else -> listOf(
+                    listOf("q","w","e","r","t","y","u","i","o","p"),
+                    listOf("a","s","d","f","g","h","j","k","l"),
+                    listOf("⇧","z","x","c","v","b","n","m","⌫")
+                )
+            }
+            letterRows + listOf(listOf("?123",",","🌐","space",".","↵"))
         }
 
         rows.forEachIndexed { rowIndex, labels ->
