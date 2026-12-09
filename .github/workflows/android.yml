@@ -35,6 +35,7 @@ jobs:
       - name: Add scenic wallpaper photo assets
         run: |
           mkdir -p android/app/src/main/res/drawable-nodpi
+          curl -L --fail --silent --show-error "https://raw.githubusercontent.com/nixonogaya820-ui/PLUSH-WORLD/main/prototype/assets/couples-swing.jpg" -o android/app/src/main/res/drawable-nodpi/couples_swing.jpg
           curl -L --fail --silent --show-error "https://images.unsplash.com/photo-1639177212467-d08f2ee3d4a6?auto=format&fit=crop&fm=jpg&q=82&w=1440" -o android/app/src/main/res/drawable-nodpi/wallpaper_waterfall.jpg
           curl -L --fail --silent --show-error "https://images.unsplash.com/photo-1767508745699-f4ac5688ca45?auto=format&fit=crop&fm=jpg&q=82&w=1440" -o android/app/src/main/res/drawable-nodpi/wallpaper_beach.jpg
           curl -L --fail --silent --show-error "https://images.unsplash.com/photo-1719267733201-1a5b3de21efb?auto=format&fit=crop&fm=jpg&q=82&w=1440" -o android/app/src/main/res/drawable-nodpi/wallpaper_mountain.jpg
