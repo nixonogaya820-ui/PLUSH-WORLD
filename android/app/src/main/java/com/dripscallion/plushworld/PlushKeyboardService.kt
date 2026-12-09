@@ -40,7 +40,7 @@ class PlushKeyboardService : InputMethodService() {
 
     private fun buildKeyboard(): LinearLayout {
         val prefs = getSharedPreferences("plush_world_settings", MODE_PRIVATE)
-        palette = prefs.getInt("palette", 2)
+        palette = prefs.getInt("palette", 0)
         language = prefs.getString("keyboard_language", "English") ?: "English"
         keySound = prefs.getBoolean("key_sound", false)
         keyVibration = prefs.getBoolean("key_vibration", true)
@@ -51,14 +51,14 @@ class PlushKeyboardService : InputMethodService() {
             2 -> Color.rgb(145, 35, 232)
             3 -> Color.rgb(194, 155, 220)
             4 -> Color.rgb(238, 65, 197)
-            else -> Color.rgb(145, 35, 232)
+            else -> Color.rgb(245, 169, 208)
         }
         val paletteBlue = when (palette) {
             1 -> Color.rgb(210, 115, 255)
             2 -> Color.rgb(190, 105, 255)
             3 -> Color.rgb(224, 188, 255)
             4 -> Color.rgb(255, 120, 220)
-            else -> Color.rgb(190, 105, 255)
+            else -> Color.rgb(158, 216, 245)
         }
         val pinkHighlight = blend(Color.WHITE, palettePink, furStrength * 0.72f)
         val blueHighlight = blend(Color.WHITE, paletteBlue, furStrength * 0.72f)
@@ -66,7 +66,7 @@ class PlushKeyboardService : InputMethodService() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(5, 7, 5, 7)
-            background = FurTextureDrawable(Color.rgb(22, 7, 42), 22f, furStrength)
+            background = FurTextureDrawable(blend(Color.rgb(255, 229, 242), Color.rgb(158, 216, 245), 0.22f), 22f, furStrength)
         }
         val strip = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -131,9 +131,9 @@ class PlushKeyboardService : InputMethodService() {
                     else -> 1f
                 }
                 line.addView(makeKey(shown, when {
-                    wide -> Color.rgb(117, 29, 190)
-                    rowIndex % 2 == 0 -> blueHighlight
-                    else -> pinkHighlight
+                    wide -> blend(Color.rgb(255, 183, 218), Color.rgb(158, 216, 245), 0.5f)
+                    rowIndex % 2 == 0 -> blend(Color.rgb(255, 249, 242), blueHighlight, 0.48f)
+                    else -> blend(Color.rgb(255, 249, 242), pinkHighlight, 0.48f)
                 }, if(wide) 11f else 15f) { handleKey(label) },
                     LinearLayout.LayoutParams(0, 47, weight).apply { setMargins(2,3,2,3) })
             }
@@ -149,7 +149,7 @@ class PlushKeyboardService : InputMethodService() {
             textSize = size
             typeface = Typeface.DEFAULT_BOLD
             isAllCaps = false
-            setTextColor(Color.rgb(255,239,255))
+            setTextColor(Color.rgb(91, 61, 82))
             background = FurTextureDrawable(color, 17f, furStrength)
             setPadding(0,0,0,0)
             setOnClickListener {
