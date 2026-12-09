@@ -59,7 +59,11 @@ sealed class PlushForm : Form
         tabs.TabPages.Add(MakeTab("Icons & Cursor", "Generate PLUSH icon and cursor files."));
         tabs.TabPages.Add(MakeTab("Keyboard", "Use Windows' built-in on-screen keyboard."));
         tabs.TabPages.Add(MakeTab("Settings", "Language, accessibility and app preferences."));
+        status.Dock = DockStyle.Bottom;
+        status.Height = 42;
+        status.BackColor = Color.FromArgb(39, 23, 62);
         Controls.Add(tabs);
+        Controls.Add(status);
         Controls.Add(header);
         BuildHome((FlowLayoutPanel)tabs.TabPages[0].Controls[0]);
         BuildAppearance((FlowLayoutPanel)tabs.TabPages[1].Controls[0]);
@@ -86,7 +90,6 @@ sealed class PlushForm : Form
         AddCard(p, "Create plush icons", "Generate a local set of .ico files for desktop shortcuts.", CreateIconPack);
         AddCard(p, "Create plush cursor", "Generate and apply a paw cursor for the standard pointer and link hand.", CreateAndApplyCursor);
         AddCard(p, "Open on-screen keyboard", "Launch the Windows keyboard for touch or mouse typing.", LaunchKeyboard);
-        p.Controls.Add(status);
     }
 
     void BuildAppearance(FlowLayoutPanel p)
