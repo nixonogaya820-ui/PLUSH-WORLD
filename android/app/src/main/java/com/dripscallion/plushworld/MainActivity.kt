@@ -132,7 +132,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
                                     FilterChip(selected = gridSize == count, onClick = { gridSize = count; prefs.edit().putInt("grid_columns", count).apply() }, label = { Text("${count} columns") })
                                 }
                             }
-                            Text("The saved grid preference is ready for the launcher grid to consume in its next layout update.", fontSize = 12.sp)
+                            Text("The selected grid density is applied to both the home app grid and the All Apps drawer.", fontSize = 12.sp)
                             Text("App folders, draggable icon placement and widgets are not yet fully implemented in this build.", fontSize = 12.sp)
                         }
                         4 -> {
