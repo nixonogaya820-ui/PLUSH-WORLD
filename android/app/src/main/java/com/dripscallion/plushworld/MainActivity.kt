@@ -82,7 +82,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
         }
     }
     val selected = palettes[selectedIndex]
-    val tabs = listOf("Home", "Appearance", "Wallpaper", "Layout", "Keyboard", "Settings")
+    val tabs = listOf("Home", "Appearance", "Wallpaper", "Layout", "Keyboard", "Windows", "Settings")
     MaterialTheme {
         Box(Modifier.fillMaxSize()) {
             PlushPatternBackdrop(selected)
@@ -159,6 +159,31 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
                             }
                             Button(onClick = onKeyboard, modifier = Modifier.fillMaxWidth()) { Text("Open Android keyboard settings") }
                             Text("More writing systems can be selected through Android's input-method switcher.", fontSize = 12.sp)
+                        }
+                        5 -> {
+                            Text("WINDOWS", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                            Text("PLUSH WORLD Windows controls", fontWeight = FontWeight.Bold)
+                            Text("Choose the same plush style for your Windows laptop. These preferences are shown here; Windows changes must be applied on the laptop itself.")
+                            Spacer(Modifier.height(10.dp))
+                            listOf(
+                                "🖥️  Desktop & lock-screen wallpapers" to "Choose a plush background for your Windows desktop.",
+                                "🎨  Appearance & colours" to "Purple Cloud, Pink Bunny, Baby Blue Plush, White Teddy and Rainbow Cotton.",
+                                "📁  Icons & folders" to "Create plush-style icons for supported Windows shortcuts.",
+                                "🐾  Cursor" to "Use a matching paw-style pointer and restore the default pointer.",
+                                "⌨️  On-screen keyboard" to "Open the floating plush keyboard for typing on Windows."
+                            ).forEach { (heading, detail) ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.78f))
+                                ) {
+                                    Column(Modifier.padding(12.dp)) {
+                                        Text(heading, fontWeight = FontWeight.Bold, color = Color(0xFF5B237F))
+                                        Text(detail, fontSize = 12.sp, color = Color(0xFF594B60))
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text("Important: this Android tab does not remotely control your laptop. Windows applies these settings locally when PLUSH WORLD is running on Windows.", fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         }
                         else -> {
                             Text("SETTINGS", fontWeight = FontWeight.Bold, fontSize = 20.sp)
