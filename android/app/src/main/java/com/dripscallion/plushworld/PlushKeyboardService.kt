@@ -45,7 +45,7 @@ class PlushKeyboardService : InputMethodService() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(6, 8, 6, 8)
-            setBackgroundColor(Color.rgb(248, 222, 238))
+            background = FurTextureDrawable(Color.rgb(248, 222, 238), 22f, furStrength)
         }
 
         val rows = if (symbols) {
@@ -104,16 +104,16 @@ class PlushKeyboardService : InputMethodService() {
                     typeface = Typeface.DEFAULT_BOLD
                     isAllCaps = false
                     setTextColor(Color.rgb(75, 54, 73))
-                    background = GradientDrawable(
-                        GradientDrawable.Orientation.TL_BR,
-                        if (rowIndex % 2 == 0)
-                            intArrayOf(Color.WHITE, pinkHighlight, pinkShade)
-                        else
-                            intArrayOf(Color.WHITE, blueHighlight, blueShade)
-                    ).apply {
-                        cornerRadius = 18f
-                        setStroke((1 + furStrength * 2).toInt(), Color.WHITE)
-                    }
+                    background = FurTextureDrawable(
+                        when {
+                            label in setOf("space", "⇧", "⌫", "↵", "?123", "ABC", "🌐") -> Color.rgb(255, 239, 224)
+                            rowIndex % 3 == 0 -> blueHighlight
+                            rowIndex % 3 == 1 -> pinkHighlight
+                            else -> Color.rgb(255, 239, 224)
+                        },
+                        18f,
+                        furStrength
+                    )
                     setOnClickListener {
                         if (soundEnabled) playSoundEffect(android.view.SoundEffectConstants.CLICK)
                         if (vibrationEnabled) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
