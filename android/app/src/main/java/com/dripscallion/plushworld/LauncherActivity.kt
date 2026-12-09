@@ -48,13 +48,13 @@ class LauncherActivity : ComponentActivity() {
 
         setContent {
             val prefs = remember { getSharedPreferences("plush_world_settings", MODE_PRIVATE) }
-            val palette = prefs.getInt("palette", 0).coerceIn(0, 4)
+            val palette = prefs.getInt("palette", 2).coerceIn(0, 4)
             val colors = when (palette) {
-                1 -> listOf(Color(0xFFE4F6FF), Color(0xFF9EDCF7), Color(0xFFF6B9D9))
-                2 -> listOf(Color(0xFFF1E9FF), Color(0xFFBCA9EA), Color(0xFFE9B9E0))
-                3 -> listOf(Color(0xFFFFF4E5), Color(0xFFEFDCC8), Color(0xFFC8E9F7))
-                4 -> listOf(Color(0xFFFFE9D5), Color(0xFFF2A9CF), Color(0xFF9EDCF4))
-                else -> listOf(Color(0xFFFFE7F3), Color(0xFFF4A9CF), Color(0xFFA9DDF5))
+                1 -> listOf(Color(0xFF09051B), Color(0xFF8D32E8), Color(0xFFFF55C8))
+                2 -> listOf(Color(0xFF09051B), Color(0xFF8A24E8), Color(0xFFDA43FF))
+                3 -> listOf(Color(0xFF09051B), Color(0xFFB9A4D7), Color(0xFFF3DCEB))
+                4 -> listOf(Color(0xFF09051B), Color(0xFF9A35EE), Color(0xFFFF64D2))
+                else -> listOf(Color(0xFF09051B), Color(0xFF8A24E8), Color(0xFFDA43FF))
             }
             var drawerOpen by remember { mutableStateOf(false) }
             val gridColumns = remember { mutableIntStateOf(prefs.getInt("grid_columns", 4).coerceIn(3, 6)) }
@@ -67,14 +67,22 @@ class LauncherActivity : ComponentActivity() {
                     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 22.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column {
-                                Text("PLUSH WORLD", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color(0xFF55364D))
-                                Text("Your fluffy home 🧸", color = Color(0xFF765B73), fontSize = 12.sp)
+                                Text("💜 PLUSH WORLD", fontSize = 27.sp, fontWeight = FontWeight.Black, color = Color(0xFFFFD7FF))
+                                Text("Your Device. Your Style. Your Language.", color = Color(0xFFD8B5FF), fontSize = 11.sp)
                             }
-                            Text("⚙", fontSize = 25.sp, modifier = Modifier.clickable {
+                            Text("⚙", fontSize = 25.sp, color = Color(0xFFFFC7FF), modifier = Modifier.clickable {
                                 startActivity(Intent(this@LauncherActivity, MainActivity::class.java))
                             })
                         }
-                        Spacer(Modifier.height(22.dp))
+                        Spacer(Modifier.height(12.dp))
+                        Box(Modifier.fillMaxWidth().height(190.dp).plushFur(Color(0xFF35105F), 30.dp, furStrength), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("🐱", fontSize = 92.sp)
+                                Text("PLUSH WORLD", color = Color(0xFFFFD5FF), fontSize = 21.sp, fontWeight = FontWeight.Black)
+                                Text("♡ SOFT • FLUFFY • YOU ♡", color = Color(0xFFE8B8FF), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             PlushShortcut("Phone", "☎", Modifier.weight(1f), colors[1], furStrength) { launchFirst(apps, listOf("dialer", "phone")) }
                             PlushShortcut("Messages", "✉", Modifier.weight(1f), colors[2], furStrength) { launchFirst(apps, listOf("messaging", "messages", "sms")) }
@@ -82,18 +90,18 @@ class LauncherActivity : ComponentActivity() {
                         }
                         Spacer(Modifier.weight(1f))
                         if (drawerOpen) {
-                            Text("All apps", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF55364D))
+                            Text("All apps", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFD7FF))
                             OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Search apps") }, singleLine = true)
                             LazyVerticalGrid(columns = GridCells.Fixed(gridColumns.intValue), modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 10.dp)) {
                                 items(shownApps, key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                         Box(Modifier.size(54.dp).plushFur(colors[1], 18.dp, furStrength).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(42.dp)) }
-                                        Text(app.label, color = Color(0xFF493B4B), fontSize = 11.sp, maxLines = 1)
+                                        Text(app.label, color = Color(0xFFFFE9FF), fontSize = 11.sp, maxLines = 1)
                                     }
                                 }
                             }
                         } else {
-                            Text("Your apps", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF55364D))
+                            Text("Your apps", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFD7FF))
                             LazyVerticalGrid(columns = GridCells.Fixed(gridColumns.intValue), modifier = Modifier.heightIn(max = 250.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                                 items(apps.take(12), key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -105,7 +113,7 @@ class LauncherActivity : ComponentActivity() {
                         }
                         Spacer(Modifier.height(12.dp))
                         Box(Modifier.fillMaxWidth().plushFur(colors[1], 28.dp).clickable { drawerOpen = !drawerOpen }.padding(16.dp), contentAlignment = Alignment.Center) {
-                            Text(if (drawerOpen) "⌂  HOME" else "▦  ALL APPS", color = Color(0xFF55364D), fontWeight = FontWeight.ExtraBold)
+                            Text(if (drawerOpen) "⌂  HOME" else "▦  ALL APPS", color = Color(0xFFFFE7FF), fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
@@ -137,7 +145,7 @@ class LauncherActivity : ComponentActivity() {
 private fun PlushShortcut(label: String, symbol: String, modifier: Modifier, tint: Color, furStrength: Float, onClick: () -> Unit) {
     Column(modifier.plushFur(tint, 22.dp, furStrength).clickable(onClick = onClick).padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(symbol, fontSize = 24.sp)
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF55364D))
+        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFE7FF))
     }
 }
 
@@ -145,7 +153,7 @@ private fun PlushShortcut(label: String, symbol: String, modifier: Modifier, tin
 private fun Modifier.plushFur(base: Color, radius: androidx.compose.ui.unit.Dp, strength: Float = 0.75f): Modifier = this.drawBehind {
     val corner = radius.toPx()
     drawRoundRect(
-        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.96f), base, base.copy(alpha = 0.72f))),
+        brush = Brush.linearGradient(listOf(Color(0xFFEBCBFF).copy(alpha = 0.98f), base, Color(0xFF45106D))),
         cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner)
     )
     // Fine short fibers give launcher surfaces a visible soft-fur finish.
@@ -156,11 +164,11 @@ private fun Modifier.plushFur(base: Color, radius: androidx.compose.ui.unit.Dp, 
         val y = ((i * 193 + 41) % 991) / 991f * h
         val len = 2.5f + (i % 7) * 0.65f
         val alpha = 0.10f + (i % 5) * 0.025f
-        val fiber = if (i % 3 == 0) Color.White.copy(alpha = alpha) else Color(0xFF8E6685).copy(alpha = alpha * 0.55f)
+        val fiber = if (i % 3 == 0) Color.White.copy(alpha = alpha) else Color(0xFF2C064D).copy(alpha = alpha * 0.75f)
         drawLine(fiber, Offset(x, y), Offset(x + len * 0.35f, y - len), strokeWidth = 0.8f)
     }
     drawRoundRect(
-        color = Color.White.copy(alpha = 0.48f),
+        color = Color(0xFFFFC7FF).copy(alpha = 0.70f),
         cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner),
         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
     )
