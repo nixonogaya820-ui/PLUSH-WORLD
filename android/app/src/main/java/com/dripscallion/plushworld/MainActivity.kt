@@ -19,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -214,6 +215,19 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean, String)
                             Image(bitmap = coupleBitmap.asImageBitmap(), contentDescription = "Special Couples swing photo", modifier = Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(22.dp)))
                             Text("Your requested photo is included here for every PLUSH WORLD user.", fontSize = 12.sp)
                             Button(onClick = { wallpaperStyle = "couples"; prefs.edit().putString("wallpaper_style", "couples").apply() }, modifier = Modifier.fillMaxWidth()) { Text("Select this Couples photo") }
+                            Text("🌍 REAL PHOTO WALLPAPER GALLERY", fontWeight = FontWeight.Bold)
+                            val scenicPhotos = listOf("waterfall" to ("Waterfall Paradise" to R.drawable.wallpaper_waterfall), "beach" to ("Tropical Beach" to R.drawable.wallpaper_beach), "mountain" to ("Mountain Lake" to R.drawable.wallpaper_mountain), "bamboo" to ("Bamboo Forest" to R.drawable.wallpaper_bamboo), "aurora" to ("Aurora Lake" to R.drawable.wallpaper_aurora), "lavender" to ("Lavender Fields" to R.drawable.wallpaper_lavender))
+                            scenicPhotos.chunked(2).forEach { pair ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    pair.forEach { (key, item) ->
+                                        Column(Modifier.weight(1f).clickable { wallpaperStyle = key; prefs.edit().putString("wallpaper_style", key).apply() }) {
+                                            Image(painter = painterResource(item.second), contentDescription = item.first, modifier = Modifier.fillMaxWidth().height(105.dp).clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                                            Text(item.first, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(5.dp))
+                                        }
+                                    }
+                                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                }
+                            }
                             Text("Apply selected wallpaper", fontWeight = FontWeight.SemiBold)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = { onWallpaper(selectedIndex, false, wallpaperStyle) }, modifier = Modifier.weight(1f)) { Text("Home screen") }
@@ -318,6 +332,20 @@ private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boole
         Triple(0xFFF2A9CF.toInt(), 0xFF9EDCF4.toInt(), 0xFFFFE9D5.toInt())
     )
     val palette = palettes[paletteIndex.coerceIn(palettes.indices)]
+    val scenicRes = when (wallpaperStyle) {
+        "waterfall" -> R.drawable.wallpaper_waterfall
+        "beach" -> R.drawable.wallpaper_beach
+        "mountain" -> R.drawable.wallpaper_mountain
+        "bamboo" -> R.drawable.wallpaper_bamboo
+        "aurora" -> R.drawable.wallpaper_aurora
+        "lavender" -> R.drawable.wallpaper_lavender
+        else -> 0
+    }
+    if (scenicRes != 0) {
+        val scenicBitmap = BitmapFactory.decodeResource(resources, scenicRes)
+        WallpaperManager.getInstance(this).setBitmap(scenicBitmap, null, true, if (lock) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM)
+        return
+    }
     if (wallpaperStyle == "couples") {
         val bytes = android.util.Base64.decode(SPECIAL_COUPLE_PHOTO, android.util.Base64.DEFAULT)
         val photo = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
