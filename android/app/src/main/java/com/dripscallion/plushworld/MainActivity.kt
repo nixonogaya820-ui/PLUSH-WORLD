@@ -83,7 +83,11 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
                 Button(onClick = onKeyboard, colors = ButtonDefaults.buttonColors(containerColor = selected.blue)) {
                     Text("Set up PLUSH WORLD Keyboard", color = Color(0xFF3F4250), fontWeight = FontWeight.Bold)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                    Button(onClick = { onWallpaper(selectedIndex, false) }) { Text("Apply home wallpaper") }\n                    OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }) { Text("Lock screen") }\n                }\n                OutlinedButton(onClick = { settingsOpen = true }) { Text("⚙ Settings") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onWallpaper(selectedIndex, false) }) { Text("Apply home wallpaper") }
+                    OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }) { Text("Lock screen") }
+                }
+                OutlinedButton(onClick = { settingsOpen = true }) { Text("⚙ Settings") }
                 Text("Your theme choices are saved on this device. Android only allows system-wide changes in supported areas.", fontSize = 12.sp, color = Color(0xFF765B73), modifier = Modifier.padding(top=8.dp))
             }
         }
@@ -162,7 +166,8 @@ private fun FurKey(label:String, modifier:Modifier, p:PlushPalette, furLevel:Flo
         Text(label, fontWeight=FontWeight.Bold, color=Color(0xFF493B4B))
     }
 }
-\n
+
+
 private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boolean) {
     val palettes = listOf(
         Triple(0xFFF4A9CF.toInt(), 0xFFA9DDF5.toInt(), 0xFFFFE7F3.toInt()),
