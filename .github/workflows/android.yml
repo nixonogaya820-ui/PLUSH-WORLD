@@ -1,4 +1,5 @@
 name: Android APK
+# Builds a fresh APK when Android app or this workflow changes.
 
 on:
   push:
