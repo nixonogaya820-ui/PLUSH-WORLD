@@ -165,6 +165,7 @@ for(const [cat,names] of Object.entries(themeVariants)){
  });
 }
 Object.assign(galleryThemes,variantThemes);
+Object.keys(categoryLabels).forEach(category=>delete galleryThemes[category]);
 const gallery=document.getElementById("themeGallery");
 function renderThemeGallery(){
  const q=(document.getElementById("themeSearch").value||"").toLowerCase();
