@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,7 +84,7 @@ class LauncherActivity : ComponentActivity() {
                             LazyVerticalGrid(columns = GridCells.Adaptive(76.dp), modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 10.dp)) {
                                 items(shownApps, key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(48.dp))
+                                        Box(Modifier.size(54.dp).plushFur(colors[1], 18.dp).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(42.dp)) }
                                         Text(app.label, color = Color(0xFF493B4B), fontSize = 11.sp, maxLines = 1)
                                     }
                                 }
@@ -92,14 +94,14 @@ class LauncherActivity : ComponentActivity() {
                             LazyVerticalGrid(columns = GridCells.Adaptive(76.dp), modifier = Modifier.heightIn(max = 250.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                                 items(apps.take(12), key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(43.dp))
+                                        Box(Modifier.size(50.dp).plushFur(colors[1], 16.dp).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(38.dp)) }
                                         Text(app.label, color = Color(0xFF493B4B), fontSize = 10.sp, maxLines = 1)
                                     }
                                 }
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color.White.copy(.85f), colors[1], colors[2])), RoundedCornerShape(28.dp)).border(2.dp, Color.White, RoundedCornerShape(28.dp)).clickable { drawerOpen = !drawerOpen }.padding(16.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxWidth().plushFur(colors[1], 28.dp).clickable { drawerOpen = !drawerOpen }.padding(16.dp), contentAlignment = Alignment.Center) {
                             Text(if (drawerOpen) "⌂  HOME" else "▦  ALL APPS", color = Color(0xFF55364D), fontWeight = FontWeight.ExtraBold)
                         }
                     }
@@ -130,8 +132,33 @@ class LauncherActivity : ComponentActivity() {
 
 @Composable
 private fun PlushShortcut(label: String, symbol: String, modifier: Modifier, tint: Color, onClick: () -> Unit) {
-    Column(modifier.background(Brush.linearGradient(listOf(Color.White, tint)), RoundedCornerShape(22.dp)).border(2.dp, Color.White, RoundedCornerShape(22.dp)).clickable(onClick = onClick).padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.plushFur(tint, 22.dp).clickable(onClick = onClick).padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(symbol, fontSize = 24.sp)
         Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF55364D))
     }
+}
+
+
+private fun Modifier.plushFur(base: Color, radius: androidx.compose.ui.unit.Dp): Modifier = this.drawBehind {
+    val corner = radius.toPx()
+    drawRoundRect(
+        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.96f), base, base.copy(alpha = 0.72f))),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner)
+    )
+    // Fine short fibers give launcher surfaces a visible soft-fur finish.
+    val w = size.width
+    val h = size.height
+    for (i in 0 until 190) {
+        val x = ((i * 73) % 997) / 997f * w
+        val y = ((i * 193 + 41) % 991) / 991f * h
+        val len = 2.5f + (i % 7) * 0.65f
+        val alpha = 0.10f + (i % 5) * 0.025f
+        val fiber = if (i % 3 == 0) Color.White.copy(alpha = alpha) else Color(0xFF8E6685).copy(alpha = alpha * 0.55f)
+        drawLine(fiber, Offset(x, y), Offset(x + len * 0.35f, y - len), strokeWidth = 0.8f)
+    }
+    drawRoundRect(
+        color = Color.White.copy(alpha = 0.48f),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner, corner),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
+    )
 }
