@@ -18,6 +18,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -51,12 +53,12 @@ private val palettes = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { PlushApp(onKeyboard = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, onWallpaper = { paletteIndex, lock -> applyPlushWallpaper(paletteIndex, lock) }) }
+        setContent { PlushApp(onKeyboard = { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, onWallpaper = { paletteIndex, lock, style -> applyPlushWallpaper(paletteIndex, lock, style) }) }
     }
 }
 
 @Composable
-private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit) {
+private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean, String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("plush_world_settings", android.content.Context.MODE_PRIVATE) }
     var selectedIndex by remember { mutableIntStateOf(prefs.getInt("palette", 0).coerceIn(palettes.indices)) }
@@ -66,6 +68,8 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
     var furLevel by remember { mutableFloatStateOf(prefs.getFloat("fur_level", 0.75f)) }
     var activeTab by remember { mutableIntStateOf(0) }
     var galleryLock by remember { mutableStateOf(false) }
+    var wallpaperStyle by remember { mutableStateOf(prefs.getString("wallpaper_style", "soft") ?: "soft") }
+    var appIconStyle by remember { mutableStateOf(prefs.getString("app_icon_style", "plush") ?: "plush") }
     var languageMenu by remember { mutableStateOf(false) }
     val homeRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
     val roleManager = remember { context.getSystemService(RoleManager::class.java) }
@@ -82,7 +86,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
         }
     }
     val selected = palettes[selectedIndex]
-    val tabs = listOf("Home", "Appearance", "Wallpaper", "Layout", "Keyboard", "Windows", "Settings")
+    val tabs = listOf("Home", "Appearance", "Wallpaper", "Layout", "Keyboard", "Windows", "Settings", "Customize")
     MaterialTheme {
         Box(Modifier.fillMaxSize()) {
             PlushPatternBackdrop(selected)
@@ -124,8 +128,8 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
                                 Button(onClick = { galleryLock = false; galleryPicker.launch("image/*") }, modifier = Modifier.weight(1f)) { Text("Gallery → Home") }
                                 Button(onClick = { galleryLock = true; galleryPicker.launch("image/*") }, modifier = Modifier.weight(1f)) { Text("Gallery → Lock") }
                             }
-                            Button(onClick = { onWallpaper(selectedIndex, false) }, modifier = Modifier.fillMaxWidth()) { Text("Apply PLUSH wallpaper to Home") }
-                            OutlinedButton(onClick = { onWallpaper(selectedIndex, true) }, modifier = Modifier.fillMaxWidth()) { Text("Apply PLUSH wallpaper to Lock Screen") }
+                            Button(onClick = { onWallpaper(selectedIndex, false, wallpaperStyle) }, modifier = Modifier.fillMaxWidth()) { Text("Apply PLUSH wallpaper to Home") }
+                            OutlinedButton(onClick = { onWallpaper(selectedIndex, true, wallpaperStyle) }, modifier = Modifier.fillMaxWidth()) { Text("Apply PLUSH wallpaper to Lock Screen") }
                         }
                         3 -> {
                             Text("HOME SCREEN LAYOUT", fontWeight = FontWeight.Bold)
@@ -184,6 +188,49 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
                             }
                             Spacer(Modifier.height(8.dp))
                             Text("Important: this Android tab does not remotely control your laptop. Windows applies these settings locally when PLUSH WORLD is running on Windows.", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        }
+
+                        7 -> {
+                            Text("✨ PERSONALIZE YOUR WORLD", fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                            Text("Pick a theme, wallpaper and app icon style. Your choices are saved on this device.", fontSize = 12.sp)
+                            Spacer(Modifier.height(10.dp))
+                            Text("🎨 THEMES", fontWeight = FontWeight.Bold)
+                            palettes.forEachIndexed { index, palette ->
+                                FilterChip(selected = selectedIndex == index, onClick = { selectedIndex = index; prefs.edit().putInt("palette", index).apply() }, label = { Text(palette.name) }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Text("🖼️ WALLPAPERS", fontWeight = FontWeight.Bold)
+                            val wallpaperOptions = listOf("soft" to "Soft Clouds", "sky" to "Baby Sky", "night" to "Starry Night", "flower" to "Flower Plush", "mint" to "Mint Cotton")
+                            wallpaperOptions.forEach { (key, label) ->
+                                FilterChip(selected = wallpaperStyle == key, onClick = { wallpaperStyle = key; prefs.edit().putString("wallpaper_style", key).apply() }, label = { Text(label) }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
+                            }
+                            Text("Apply selected wallpaper", fontWeight = FontWeight.SemiBold)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { onWallpaper(selectedIndex, false, wallpaperStyle) }, modifier = Modifier.weight(1f)) { Text("Home screen") }
+                                OutlinedButton(onClick = { onWallpaper(selectedIndex, true, wallpaperStyle) }, modifier = Modifier.weight(1f)) { Text("Lock screen") }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Text("📱 APP ICON APPEARANCE", fontWeight = FontWeight.Bold)
+                            val iconOptions = listOf("plush" to "3D Plush", "rounded" to "Rounded", "squircle" to "Squircle", "circle" to "Circle")
+                            iconOptions.forEach { (key, label) ->
+                                FilterChip(selected = appIconStyle == key, onClick = { appIconStyle = key; prefs.edit().putString("app_icon_style", key).apply() }, label = { Text(label) }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp))
+                            }
+                            Text("LIVE PREVIEW", fontWeight = FontWeight.Bold)
+                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                                listOf("☎️" to "Phone", "💬" to "Chat", "📷" to "Camera", "🎵" to "Music").forEach { (emoji, label) ->
+                                    val shape = when (appIconStyle) {
+                                        "circle" -> CircleShape
+                                        "squircle" -> RoundedCornerShape(28.dp)
+                                        "rounded" -> RoundedCornerShape(15.dp)
+                                        else -> RoundedCornerShape(22.dp)
+                                    }
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Box(Modifier.size(58.dp).clip(shape).background(Brush.linearGradient(listOf(selected.pink, selected.blue))).border(1.dp, Color.White, shape), contentAlignment = Alignment.Center) { Text(emoji, fontSize = 23.sp) }
+                                        Text(label, fontSize = 10.sp)
+                                    }
+                                }
+                            }
+                            Text("The selected icon style is used by the PLUSH WORLD launcher app grid. Other apps may keep their original icon artwork.", fontSize = 12.sp)
                         }
                         else -> {
                             Text("SETTINGS", fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -252,7 +299,7 @@ private fun FurKey(label:String, modifier:Modifier, p:PlushPalette, furLevel:Flo
 }
 
 
-private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boolean) {
+private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boolean, wallpaperStyle: String) {
     val palettes = listOf(
         Triple(0xFFF4A9CF.toInt(), 0xFFA9DDF5.toInt(), 0xFFFFE7F3.toInt()),
         Triple(0xFFF6B9D9.toInt(), 0xFF9EDCF7.toInt(), 0xFFE4F6FF.toInt()),
@@ -261,10 +308,17 @@ private fun ComponentActivity.applyPlushWallpaper(paletteIndex: Int, lock: Boole
         Triple(0xFFF2A9CF.toInt(), 0xFF9EDCF4.toInt(), 0xFFFFE9D5.toInt())
     )
     val palette = palettes[paletteIndex.coerceIn(palettes.indices)]
+    val wallpaperColors = when (wallpaperStyle) {
+        "sky" -> Triple(0xFF82C9F2.toInt(), 0xFFE5F8FF.toInt(), 0xFFF9D9EB.toInt())
+        "night" -> Triple(0xFF342B58.toInt(), 0xFF8873B8.toInt(), 0xFF211B3D.toInt())
+        "flower" -> Triple(0xFFF7B7D7.toInt(), 0xFFD8C5F4.toInt(), 0xFFFFE6F2.toInt())
+        "mint" -> Triple(0xFFBDEBDC.toInt(), 0xFFE5F7D8.toInt(), 0xFFC5E8F5.toInt())
+        else -> Triple(0xFFF8B9D7.toInt(), 0xFFB8E5FB.toInt(), 0xFFD2C0F1.toInt())
+    }
     val bitmap = Bitmap.createBitmap(1080, 1920, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.shader = LinearGradient(0f, 0f, 1080f, 1920f, palette.first, palette.second, Shader.TileMode.CLAMP)
+    paint.shader = LinearGradient(0f, 0f, 1080f, 1920f, wallpaperColors.first, wallpaperColors.second, Shader.TileMode.CLAMP)
     canvas.drawRect(0f, 0f, 1080f, 1920f, paint)
     paint.shader = null
     val random = kotlin.random.Random(42)
