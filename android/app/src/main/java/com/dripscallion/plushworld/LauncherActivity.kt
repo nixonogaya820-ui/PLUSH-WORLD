@@ -78,7 +78,7 @@ class LauncherActivity : ComponentActivity() {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             PlushShortcut("Phone", "☎", Modifier.weight(1f), colors[1], furStrength) { launchFirst(apps, listOf("dialer", "phone")) }
                             PlushShortcut("Messages", "✉", Modifier.weight(1f), colors[2], furStrength) { launchFirst(apps, listOf("messaging", "messages", "sms")) }
-                            PlushShortcut("Camera", "📷", Modifier.weight(1f), colors[1]) { launchFirst(apps, listOf("camera")) }
+                            PlushShortcut("Camera", "📷", Modifier.weight(1f), colors[1], furStrength) { launchFirst(apps, listOf("camera")) }
                         }
                         Spacer(Modifier.weight(1f))
                         if (drawerOpen) {
