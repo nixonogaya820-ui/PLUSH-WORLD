@@ -58,6 +58,7 @@ class LauncherActivity : ComponentActivity() {
             }
             var drawerOpen by remember { mutableStateOf(false) }
             val gridColumns = remember { mutableIntStateOf(prefs.getInt("grid_columns", 4).coerceIn(3, 6)) }
+            val furStrength = remember { prefs.getFloat("fur_level", 0.75f).coerceIn(0.2f, 1f) }
             var search by remember { mutableStateOf("") }
             val shownApps = apps.filter { it.label.contains(search, ignoreCase = true) }
             MaterialTheme {
@@ -75,8 +76,8 @@ class LauncherActivity : ComponentActivity() {
                         }
                         Spacer(Modifier.height(22.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            PlushShortcut("Phone", "☎", Modifier.weight(1f), colors[1]) { launchFirst(apps, listOf("dialer", "phone")) }
-                            PlushShortcut("Messages", "✉", Modifier.weight(1f), colors[2]) { launchFirst(apps, listOf("messaging", "messages", "sms")) }
+                            PlushShortcut("Phone", "☎", Modifier.weight(1f), colors[1], furStrength) { launchFirst(apps, listOf("dialer", "phone")) }
+                            PlushShortcut("Messages", "✉", Modifier.weight(1f), colors[2], furStrength) { launchFirst(apps, listOf("messaging", "messages", "sms")) }
                             PlushShortcut("Camera", "📷", Modifier.weight(1f), colors[1]) { launchFirst(apps, listOf("camera")) }
                         }
                         Spacer(Modifier.weight(1f))
@@ -86,17 +87,17 @@ class LauncherActivity : ComponentActivity() {
                             LazyVerticalGrid(columns = GridCells.Fixed(gridColumns.intValue), modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 10.dp)) {
                                 items(shownApps, key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Box(Modifier.size(54.dp).plushFur(colors[1], 18.dp).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(42.dp)) }
+                                        Box(Modifier.size(54.dp).plushFur(colors[1], 18.dp, furStrength).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(42.dp)) }
                                         Text(app.label, color = Color(0xFF493B4B), fontSize = 11.sp, maxLines = 1)
                                     }
                                 }
                             }
                         } else {
                             Text("Your apps", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF55364D))
-                            LazyVerticalGrid(columns = GridCells.Adaptive(76.dp), modifier = Modifier.heightIn(max = 250.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+                            LazyVerticalGrid(columns = GridCells.Fixed(gridColumns.intValue), modifier = Modifier.heightIn(max = 250.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
                                 items(apps.take(12), key = { it.packageName }) { app ->
                                     Column(Modifier.fillMaxWidth().clickable { launchApp(app.packageName) }.padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Box(Modifier.size(50.dp).plushFur(colors[1], 16.dp).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(38.dp)) }
+                                        Box(Modifier.size(50.dp).plushFur(colors[1], 16.dp, furStrength).padding(5.dp), contentAlignment = Alignment.Center) { Image(app.icon.asImageBitmap(), contentDescription = app.label, modifier = Modifier.size(38.dp)) }
                                         Text(app.label, color = Color(0xFF493B4B), fontSize = 10.sp, maxLines = 1)
                                     }
                                 }
@@ -141,7 +142,7 @@ private fun PlushShortcut(label: String, symbol: String, modifier: Modifier, tin
 }
 
 
-private fun Modifier.plushFur(base: Color, radius: androidx.compose.ui.unit.Dp): Modifier = this.drawBehind {
+private fun Modifier.plushFur(base: Color, radius: androidx.compose.ui.unit.Dp, strength: Float = 0.75f): Modifier = this.drawBehind {
     val corner = radius.toPx()
     drawRoundRect(
         brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.96f), base, base.copy(alpha = 0.72f))),
