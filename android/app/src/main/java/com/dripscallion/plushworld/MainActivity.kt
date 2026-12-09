@@ -1,6 +1,8 @@
 package com.dripscallion.plushworld
 
 import android.app.WallpaperManager
+import android.app.role.RoleManager
+import android.view.inputmethod.InputMethodManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -65,6 +67,8 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
     var activeTab by remember { mutableIntStateOf(0) }
     var galleryLock by remember { mutableStateOf(false) }
     var languageMenu by remember { mutableStateOf(false) }
+    val homeRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+    val roleManager = remember { context.getSystemService(RoleManager::class.java) }
     val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) try {
             val bitmap = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
@@ -159,10 +163,25 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean) -> Unit
                         else -> {
                             Text("SETTINGS", fontWeight = FontWeight.Bold, fontSize = 20.sp)
                             Text("PLUSH WORLD version 0.1.0")
-                            Text("Set PLUSH WORLD as your default Home app to use it as your phone launcher.")
-                            Button(onClick = { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) { Text("Set as Default Launcher") }
+                            Text("MAKE PLUSH WORLD YOUR DEFAULT", fontWeight = FontWeight.Bold)
+                            Text("1. Set launcher: choose PLUSH WORLD as the Home app.")
+                            Button(onClick = {
+                                if (android.os.Build.VERSION.SDK_INT >= 29 && roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                                    homeRoleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                                } else {
+                                    context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                                }
+                            }, modifier = Modifier.fillMaxWidth()) { Text("Set PLUSH WORLD as Launcher") }
+                            Divider()
+                            Text("2. Enable the keyboard: Android will show installed keyboards. Turn on PLUSH WORLD Keyboard there.")
+                            Button(onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) { Text("Enable PLUSH WORLD Keyboard") }
+                            Text("3. Select it as your active keyboard.")
+                            OutlinedButton(onClick = {
+                                val imm = context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                                imm.showInputMethodPicker()
+                            }, modifier = Modifier.fillMaxWidth()) { Text("Choose PLUSH WORLD Keyboard") }
                             OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) { Text("Android Display Settings") }
-                            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }, modifier = Modifier.fillMaxWidth()) { Text("Input Method Settings") }
+                            Text("After enabling it in Android settings, tap Choose PLUSH WORLD Keyboard and select it from the list. You can switch back to another keyboard any time.", fontSize = 12.sp)
                             Text("System-wide recolouring of third-party apps depends on Android version, manufacturer theme support and each app. PLUSH WORLD cannot force unsupported apps to change.", fontSize = 12.sp)
                         }
                     }
