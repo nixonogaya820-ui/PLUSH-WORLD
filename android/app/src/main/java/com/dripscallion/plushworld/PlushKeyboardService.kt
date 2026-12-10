@@ -147,11 +147,20 @@ class PlushKeyboardService : InputMethodService() {
         Button(this).apply {
             text = label
             textSize = size
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = Typeface.create("sans-serif-rounded", Typeface.BOLD)
             isAllCaps = false
+            gravity = Gravity.CENTER
             setTextColor(Color.rgb(91, 61, 82))
-            background = FurTextureDrawable(color, 17f, furStrength)
-            setPadding(0,0,0,0)
+            background = FurTextureDrawable(color, 19f, (furStrength * 1.12f).coerceAtMost(1f))
+            setPadding(2, 1, 2, 1)
+            minHeight = 0
+            minimumHeight = 0
+            minWidth = 0
+            minimumWidth = 0
+            stateListAnimator = null
+            elevation = 5f
+            translationZ = 1.5f
+            letterSpacing = if (label.length > 1) 0.01f else 0f
             setOnClickListener {
                 if (keySound) playSoundEffect(android.view.SoundEffectConstants.CLICK)
                 if (keyVibration) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
