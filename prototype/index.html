@@ -197,6 +197,8 @@ for(const [cat,names] of Object.entries(themeVariants)){
 }
 variantThemes["couples-special"]={...galleryThemes.couples,name:"Swing Together — Our Special Photo",description:"The exact Couples swing photo requested for PLUSH WORLD.",image:couplePhotoUrl,colors:["#29324F","#F0C7D7","#FFF1E6","#A9C9EA"],wall:"linear-gradient(145deg,#29324F,#F0C7D7,#A9C9EA)"};
 Object.assign(galleryThemes,variantThemes);
+const curatedGalleryIds=['pink-bunny-fur','street','couples','boys','gangster','aesthetic','luxury','anime','nature','couples-special'];
+Object.keys(galleryThemes).forEach(id=>{if(!curatedGalleryIds.includes(id))delete galleryThemes[id]});
 Object.keys(categoryLabels).forEach(category=>delete galleryThemes[category]);
 const gallery=document.getElementById("themeGallery");
 function renderThemeGallery(){
