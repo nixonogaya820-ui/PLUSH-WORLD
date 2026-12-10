@@ -44,7 +44,7 @@ class PlushKeyboardService : InputMethodService() {
         language = prefs.getString("keyboard_language", "English") ?: "English"
         keySound = prefs.getBoolean("key_sound", false)
         keyVibration = prefs.getBoolean("key_vibration", true)
-        furStrength = prefs.getFloat("fur_level", 0.75f).coerceIn(0.2f, 1f)
+        furStrength = prefs.getFloat("fur_level", 0.9f).coerceIn(0.2f, 1f)
 
         val palettePink = when (palette) {
             1 -> Color.rgb(153, 48, 238)
