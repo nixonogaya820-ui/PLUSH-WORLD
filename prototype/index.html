@@ -199,16 +199,16 @@ variantThemes["couples-special"]={...galleryThemes.couples,name:"Swing Together 
 Object.assign(galleryThemes,variantThemes);
 const curatedGalleryIds=['pink-bunny-fur','street','couples','boys','gangster','aesthetic','luxury','anime','nature','couples-special'];
 Object.keys(galleryThemes).forEach(id=>{if(!curatedGalleryIds.includes(id))delete galleryThemes[id]});
-Object.keys(categoryLabels).forEach(category=>delete galleryThemes[category]);
+// Keep the nine base category records; they are the source images for the curated gallery.
 const gallery=document.getElementById("themeGallery");
 function renderThemeGallery(){
  const q=(document.getElementById("themeSearch").value||"").toLowerCase();
  const cat=document.getElementById("themeCategory").value;
  const entries=Object.entries(galleryThemes).filter(([id,t])=>{
-  const category=id==="pink-bunny-fur"?"featured":id==="couples-special"?"couples":id.split("-")[0];
-  return (cat==="all"||(cat==="girls"&&category==="featured")||cat===category)&&(!q||(t.name+" "+t.description).toLowerCase().includes(q));
- }).sort(([a],[b])=>a==="pink-bunny-fur"?-1:b==="pink-bunny-fur"?1:a==="couples-special"?-1:b==="couples-special"?1:0);
- gallery.innerHTML=entries.map(([id,t],i)=>'<button class="theme-card" data-gallery-theme="'+id+'"><img src="'+t.image+'" alt="'+t.name.replace(/"/g,"&quot;")+'" loading="lazy" style="object-position:center;filter:saturate(1.28) contrast(1.1);image-rendering:auto" onerror="this.onerror=null;this.src=themePhoto(\''+(id==="pink-bunny-fur"?"girls":id==="couples-special"?"couples":id.split("-")[0])+'\','+i+')"><span>'+t.name+'</span><small>'+((id==="pink-bunny-fur")?"⭐ FIRST FEATURED":id==="couples-special"?"💗 YOUR SPECIAL PHOTO":(id==="pink-bunny-fur"?"Girls":categoryLabels[id]||"Featured"))+'</small><small class="theme-number">Theme '+(i+1)+' of '+entries.length+'</small></button>').join("");
+  const category=id==="pink-bunny-fur"?"girls":id==="couples-special"?"couples":id;
+  return (cat==="all"||cat===category)&&(!q||(t.name+" "+t.description).toLowerCase().includes(q));
+ }).sort(([a],[b])=>a==="pink-bunny-fur"?-1:b==="pink-bunny-fur"?1:a==="couples-special"?1:b==="couples-special"?-1:0);
+ gallery.innerHTML=entries.map(([id,t],i)=>'<button class="theme-card" data-gallery-theme="'+id+'"><img src="'+t.image+'" alt="'+t.name.replace(/"/g,"&quot;")+'" loading="'+(i<2?"eager":"lazy")+'" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:saturate(1.28) contrast(1.1)" onerror="this.onerror=null;this.src=themePhoto(\''+(id==="pink-bunny-fur"?"girls":id==="couples-special"?"couples":id)+'\','+i+')"><span>'+t.name+'</span><small>'+((id==="pink-bunny-fur")?"⭐ FIRST FEATURED":id==="couples-special"?"💗 YOUR SPECIAL PHOTO":categoryLabels[id]||"Featured")+'</small><small class="theme-number">Theme '+(i+1)+' of '+entries.length+'</small></button>').join("");
  gallery.querySelectorAll("[data-gallery-theme]").forEach(card=>card.addEventListener("click",()=>{
   selectedGalleryTheme=card.dataset.galleryTheme;
   const t=galleryThemes[selectedGalleryTheme];
