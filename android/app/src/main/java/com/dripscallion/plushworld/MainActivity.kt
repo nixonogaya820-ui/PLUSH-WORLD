@@ -50,7 +50,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 
 private data class PlushPalette(val name:String, val pink:Color, val blue:Color, val base:Color)
 private val palettes = listOf(
-    PlushPalette("Pink Bunny", Color(0xFFF4A9CF), Color(0xFFA9DDF5), Color(0xFFFFE7F3)),
+    PlushPalette("Pink Cute Bunny Fur", Color(0xFFF4A9CF), Color(0xFFA9DDF5), Color(0xFFFFE7F3)),
     PlushPalette("Baby Blue", Color(0xFFF6B9D9), Color(0xFF9EDCF7), Color(0xFFE4F6FF)),
     PlushPalette("Purple Cloud", Color(0xFFFF55C8), Color(0xFF8A24E8), Color(0xFF09051B)),
     PlushPalette("White Teddy", Color(0xFFEFDCC8), Color(0xFFC8E9F7), Color(0xFFFFF4E5)),
@@ -72,7 +72,7 @@ private fun PlushApp(onKeyboard: () -> Unit, onWallpaper: (Int, Boolean, String)
     var language by remember { mutableStateOf(prefs.getString("keyboard_language", "English") ?: "English") }
     var sound by remember { mutableStateOf(prefs.getBoolean("key_sound", false)) }
     var vibration by remember { mutableStateOf(prefs.getBoolean("key_vibration", true)) }
-    var furLevel by remember { mutableFloatStateOf(prefs.getFloat("fur_level", 0.75f)) }
+    var furLevel by remember { mutableFloatStateOf(prefs.getFloat("fur_level", 0.9f)) }
     var activeTab by remember { mutableIntStateOf(0) }
     var galleryLock by remember { mutableStateOf(false) }
     var wallpaperStyle by remember { mutableStateOf(prefs.getString("wallpaper_style", "bunny") ?: "bunny") }
